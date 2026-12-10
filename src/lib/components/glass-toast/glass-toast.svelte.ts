@@ -187,12 +187,13 @@ export function createFollow() {
   const state = { current: { running: false, still: 0, release: null as (() => void) | null } }
   $effect(() => () => state.current.release?.())
   return (host: HTMLElement | null) => {
+    // Without an engine there is no glass to follow, and nothing would ever let a held host go.
+    const engine = getGlassEngine()
+    if (!engine) return
     if (host) hosts.current.add(host)
     const s = state.current
     s.still = 0
     if (s.running) return
-    const engine = getGlassEngine()
-    if (!engine) return
     s.running = true
     s.release = engine.drive((dt) => {
       let moved = false

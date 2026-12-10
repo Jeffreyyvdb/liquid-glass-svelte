@@ -1,12 +1,18 @@
+import { createRawSnippet } from 'svelte'
 import { render } from 'svelte/server'
 import { describe, expect, it } from 'vitest'
 
-import { GlassCard } from '#lib'
+import { GlassCard, GlassDialogIcon } from '#lib'
 import Surfaces from './Surfaces.svelte'
 
 const body = (part: string) => render(Surfaces, { props: { part } }).body
 
 describe('surfaces rendered on the server', () => {
+  it('a dialog icon shows what it is given', () => {
+    const children = createRawSnippet(() => ({ render: () => '<svg data-mark=""></svg>' }))
+    expect(render(GlassDialogIcon, { props: { children } }).body).toContain('data-mark')
+  })
+
   it('a card is a rounded host with its CSS look and its tint, frost and content, before any glass', () => {
     const html = body('card')
     expect(html).toMatch(/<div[^>]*data-glass-host=""/)

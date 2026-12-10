@@ -8,6 +8,8 @@
 	<GlassTabs aria-label="Range" value="week" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} />
 {:else if part === 'select'}
 	<GlassSelect label="Role" placeholder="Pick a role" value="editor" options={[{ value: 'admin', label: 'Admin' }, { value: 'editor', label: 'Editor' }]} />
+{:else if part === 'select-mixed'}
+	<GlassSelect label="Role" value="editor" options={[{ value: 'admin', label: grid }, { value: 'editor', label: 'Editor' }]} />
 {:else if part === 'input'}
 	<GlassInput aria-label="Name" placeholder="Name" start="https://" />
 {:else if part === 'search'}

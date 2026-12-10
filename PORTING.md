@@ -45,7 +45,7 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 4. **Same props, in Svelte's spelling.** `className` becomes `class`, and an `on<Event>` callback
    keeps its name. A prop list stays complete: a dropped prop is a missing feature. A prop type is
    `ComponentProps<typeof Part> & { … }`, never `Omit<ComponentProps<…>, …>`: UI SDK's props
-   carry an index signature, and `Omit` over one turns every prop into `unknown`.
+   carry an index signature, and `Omit` over one turns every prop into `unknown`. To drop a prop, use `Without` from `core/without.ts`.
 5. **Icons are snippets.** Upstream passes Hugeicons elements. Here an `icon` prop is a `Snippet`.
 6. **A snippet cannot be read, so what upstream reads from its children is a prop.**
    - Text that upstream splits into letters (`GlassSwap`, `GlassPopupText`, `spellLabel`) is a

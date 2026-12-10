@@ -20,6 +20,11 @@ describe('fields rendered on the server', () => {
     expect(html).not.toContain('role="option"')
   })
 
+  it('a select with one snippet label still shows a chosen text label on the server', () => {
+    const html = body('select-mixed')
+    expect(html).toMatch(/data-slot="select-value"[^>]*>(?:<!---->)?Editor</)
+  })
+
   it('an input is a glass host with its CSS look, its text around the field and no clear button in reach', () => {
     const html = body('input')
     expect(html).toMatch(/data-glass-host=""/)

@@ -67,10 +67,17 @@ Hand `glass` a function and it follows the values it reads without building the 
 
 ## What is ported
 
-`GlassButton` and `GlassDropdownMenu` so far, with the building blocks under them: `glass`,
-`GlassLayer`, `GlassSwap`, `GlassReveal`, `glassLens`, and `createGlassPopup` with
-`GlassPopupAnchor`, `GlassPopupSurface` and `GlassPopupText`. [PORTING.md](PORTING.md) has the
-whole list.
+Every upstream component:
+
+- buttons: `GlassButton`, `GlassBadge`, `GlassActionButton`, `GlassButtonGroup`, `GlassSlideToConfirm`;
+- fields: `GlassInput`, `GlassSearch`, `GlassTabs`, `GlassSelect`, `GlassDateReel`;
+- surfaces: `GlassCard`, `GlassMenu`, `GlassPopover`, `GlassDialog`, `GlassDropdownMenu`;
+- overlays: `GlassAccordion`, `GlassToast`, `sweepPage`;
+- controls: `RangeSlider`, `Switch`, `Checkbox`, `Icon`.
+
+Under them are the building blocks: `glass`, `GlassLayer`, `GlassSwap`, `GlassReveal`,
+`glassLens`, and `createGlassPopup` with `GlassPopupAnchor`, `GlassPopupSurface` and
+`GlassPopupText`. [PORTING.md](PORTING.md) maps each upstream file to its port.
 
 ## What is where
 

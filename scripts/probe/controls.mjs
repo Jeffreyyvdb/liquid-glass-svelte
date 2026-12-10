@@ -103,6 +103,17 @@ async function slider({ page, check, until, out, label }) {
   check(followed, `${label}: a value set from outside moves the slider, its readout and aria-valuetext`)
   if (label !== 'no webgl2') check(await changed(page, at('slider'), outside), `${label}: and the glass thumb follows it`)
 
+  // A touch on the track that the page takes for a scroll (pointercancel) leaves the value as it was before the touch.
+  const touch = await page.context().newCDPSession(page)
+  const box = await page.locator(track).boundingBox()
+  const point = { x: box.x + box.width * 0.2, y: box.y + box.height / 2 }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  const pressed = await until(page, () => Math.abs(Number(document.querySelector('[data-probe=slider-bound]').textContent) - 20) <= 2)
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+  const restored = await until(page, () => document.querySelector('[data-probe=slider-bound]').textContent === '90')
+  check(pressed && restored, `${label}: a touch the page takes for a scroll puts the value back`, await text(page, at('slider-bound')))
+  await touch.detach()
+
   const sizes = await page.evaluate(() => ['slider-sm', 'slider', 'slider-lg', 'slider-xl'].map((s) => Math.round(document.querySelector(`[data-probe=${s}] [data-slot=slider-track]`).getBoundingClientRect().height)))
   check(sizes.every((h, i) => i === 0 || h > sizes[i - 1]), `${label}: the sizes sm, md, lg and xl grow`, sizes.join(', '))
   const stepped10 = await (async () => {

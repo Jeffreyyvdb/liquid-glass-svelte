@@ -52,9 +52,9 @@
 	}: GlassSelectProps = $props();
 
 	const popup = createGlassPopup(() => ({ matchWidth: true, tempo }));
-	// With the options as data, the trigger shows the chosen label before the list has ever opened (and on the server), and the closed list leaves the page.
+	// With the options as data, the trigger shows the chosen label before the list has ever opened (and on the server). A snippet label has no text to hand over, so that option is left to its rendered item.
 	const items = $derived(
-		options.every((o) => typeof o.label !== 'function') ? options.map((o) => ({ value: o.value, label: String(o.label), disabled: o.disabled })) : undefined
+		options.flatMap((o) => (typeof o.label === 'function' ? [] : [{ value: o.value, label: String(o.label), disabled: o.disabled }]))
 	);
 </script>
 

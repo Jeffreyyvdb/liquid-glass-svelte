@@ -21,6 +21,11 @@ describe('controls rendered on the server', () => {
     expect(body).toMatch(/aria-checked="false"/)
   })
 
+  it('a switch and a checkbox with no visible label take their name from aria-label', () => {
+    expect(render(Switch, { props: { label: '', 'aria-label': 'Wi-Fi' } }).body).toMatch(/<button[^>]*role="switch"[^>]*aria-label="Wi-Fi"|<button[^>]*aria-label="Wi-Fi"[^>]*role="switch"/)
+    expect(render(Checkbox, { props: { label: '', 'aria-labelledby': 'agree' } }).body).toContain('aria-labelledby="agree"')
+  })
+
   it('a switch draws on a canvas hidden from screen readers, sized by its design units', () => {
     const { body } = render(Switch, { props: { size: 'lg' } })
     expect(body).toMatch(/<canvas[^>]*aria-hidden="true"/)

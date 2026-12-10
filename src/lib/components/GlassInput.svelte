@@ -48,10 +48,10 @@
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { GlassMaterial, GlassOptics } from '../core/glass-layer.svelte';
 
+	import type { Without } from '../core/without';
+
 	export type GlassInputSize = 'sm' | 'md' | 'lg';
 
-	/** `Omit` for props that carry an index signature: it keeps every other prop's own type (`Omit` would turn them all into `unknown`). */
-	type Without<T, K extends PropertyKey> = { [P in keyof T as P extends K ? never : P]: T[P] };
 
 	export type GlassInputProps = {
 		/** 32, 40 or 48 px tall. Default `md`. */
