@@ -16,6 +16,8 @@ export { default as GlassPopupText } from './core/GlassPopupText.svelte';
 export { glassQueue } from './core/glass-queue';
 export { useSyncedState, useElementSize, focusRing, type Theme } from './controls/shared.svelte';
 export { useGlassCanvas } from './controls/glass/glass-canvas.svelte';
+export { drawTrack, scaleOptics } from './vendor/controls/glass/draw';
+export { PRESS, saturate, sliderOptics, pressedLens, type GlassOptics as ControlOptics } from './vendor/controls/glass/physics';
 export { default as GlassButton, type GlassButtonProps, type GlassButtonSize } from './components/GlassButton.svelte';
 export * from './components/glass-dropdown-menu';
 export { default as GlassCard, type GlassCardProps } from './components/GlassCard.svelte';
@@ -38,6 +40,7 @@ export type { GlassSlideSize, GlassSlideState } from './components/glass-slide-t
 export * from './components/glass-accordion';
 export * from './components/glass-toast';
 export { sweepPage, type SweepOptions, type SweepFrom, type SweepLook, type SweepWave } from './vendor/glass-sweep';
+export { FIELD_OPTICS } from './components/field-optics';
 export * from './components/glass-tabs';
 export * from './components/glass-select';
 export { default as GlassInput, INPUT_SHAKE, INPUT_ERROR, type GlassInputProps, type GlassInputSize } from './components/GlassInput.svelte';

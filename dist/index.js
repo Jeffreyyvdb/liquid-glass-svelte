@@ -22,6 +22,9 @@ export { default as GlassPopupText } from './core/GlassPopupText.svelte';
 export { glassQueue } from './core/glass-queue';
 export { useSyncedState, useElementSize, focusRing } from './controls/shared.svelte';
 export { useGlassCanvas } from './controls/glass/glass-canvas.svelte';
+// What Switch and RangeSlider draw with, for an app that draws a control of its own on useGlassCanvas.
+export { drawTrack, scaleOptics } from './vendor/controls/glass/draw';
+export { PRESS, saturate, sliderOptics, pressedLens } from './vendor/controls/glass/physics';
 export { default as GlassButton } from './components/GlassButton.svelte';
 export * from './components/glass-dropdown-menu';
 // surfaces
@@ -48,6 +51,7 @@ export * from './components/glass-toast';
 // (`export *` from the vendored sweep, above, carries these already; named here so the group lists what it ships.)
 export { sweepPage } from './vendor/glass-sweep';
 // fields
+export { FIELD_OPTICS } from './components/field-optics';
 export * from './components/glass-tabs';
 export * from './components/glass-select';
 export { default as GlassInput, INPUT_SHAKE, INPUT_ERROR } from './components/GlassInput.svelte';
