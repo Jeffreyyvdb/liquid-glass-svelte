@@ -1464,7 +1464,10 @@ function createMorph(matchWidth, opening, from) {
         ro.observe(el);
         // A scroll changes what lies behind, never the glass: colours and sizes are not read again.
         // (When it is the page that scrolls, the glass and what is behind it go by together.)
+        // A list scrolling inside the surface changes nothing behind it: the surface is never in a picture.
         const onScroll = (ev) => {
+            if (ev.target instanceof Node && content?.contains(ev.target))
+                return;
             if (!(ev.target instanceof Element))
                 for (const p of [...pages, panelPage])
                     if (p)
