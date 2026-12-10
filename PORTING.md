@@ -78,7 +78,7 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx` (with its exported `useGlassCap`), `controls/Icon.tsx` | `controls/RangeSlider.svelte`, `controls/Switch.svelte`, `controls/Checkbox.svelte`, `controls/glass-cap.svelte.ts` (`createGlassCap`), `controls/Icon.svelte` | done (without WebGL2 they work and keep their place, but draw nothing: upstream has no CSS look for them either; the slider's drag is on its track, as upstream's, so `SliderControl` is not used) |
 | `glass-select.tsx` | `components/glass-select/` | done (the closed list stays mounted, hidden: UI SDK Svelte does not unmount Select content) |
 | `glass-button-group.tsx` | `components/glass-button-group/` | done (a group of groups says so with `groups`) |
-| `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done (the trigger's `render` inside a GlassButtonGroup waits for that port) |
+| `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done |
 | `glass-popover.tsx` | `components/glass-popover/` | done |
 | `glass-menu.tsx` | `components/glass-menu/` | done (`grow` probed; the trigger's `render` inside a GlassButtonGroup waits for that port) |
 | `glass-search.tsx` | `components/GlassSearch.svelte` | done (its arrival keyframes are added to the page when it mounts, not by `GlassStyles` on the server) |

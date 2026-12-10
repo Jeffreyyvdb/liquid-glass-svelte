@@ -14,7 +14,7 @@ export { default as GlassReveal } from './core/GlassReveal.svelte';
 // The travelling lens of a segmented control, on your own options.
 export { glassLens, bindGlassLens, GLASS_LENS_CANVAS_STYLE } from './core/glass-lens.svelte';
 // GlassPopup makes a popup (a select's list, a menu, a popover) one body with the control that opens it: on a neck (`stretch`), over the control (`morph`) or grown out of it (`grow`).
-export { createGlassPopup, setGlassPopupContext, getGlassPopupContext, GLASS_POPUP_CSS, OVER_CENTER, OVER_EDGE, SURFACE_CARD, } from './core/glass-popup.svelte';
+export { createGlassPopup, setGlassPopupContext, getGlassPopupContext, GLASS_POPUP_CSS, GLASS_POPUP_CANVAS_STYLE, OVER_CENTER, OVER_EDGE, SURFACE_CARD, } from './core/glass-popup.svelte';
 export { default as GlassPopupSurface } from './core/GlassPopupSurface.svelte';
 export { default as GlassPopupAnchor } from './core/GlassPopupAnchor.svelte';
 export { default as GlassPopupText } from './core/GlassPopupText.svelte';
@@ -23,3 +23,33 @@ export { useSyncedState, useElementSize, focusRing } from './controls/shared.sve
 export { useGlassCanvas } from './controls/glass/glass-canvas.svelte';
 export { default as GlassButton } from './components/GlassButton.svelte';
 export * from './components/glass-dropdown-menu';
+// surfaces
+export { default as GlassCard } from './components/GlassCard.svelte';
+export * from './components/glass-menu';
+export * from './components/glass-popover';
+export * from './components/glass-dialog';
+export { default as GlassPopupReset } from './core/GlassPopupReset.svelte';
+export { clearGlassPopupContext } from './core/glass-popup.svelte';
+// controls
+export { default as RangeSlider } from './controls/RangeSlider.svelte';
+export { default as Switch } from './controls/Switch.svelte';
+export { default as Checkbox } from './controls/Checkbox.svelte';
+export { createGlassCap } from './controls/glass-cap.svelte';
+export { default as Icon, iconNames, iconShapes } from './controls/Icon.svelte';
+// buttons
+export { default as GlassBadge } from './components/GlassBadge.svelte';
+export { default as GlassActionButton } from './components/GlassActionButton.svelte';
+export * from './components/glass-button-group';
+export { default as GlassSlideToConfirm } from './components/GlassSlideToConfirm.svelte';
+// overlays
+export * from './components/glass-accordion';
+export * from './components/glass-toast';
+// (`export *` from the vendored sweep, above, carries these already; named here so the group lists what it ships.)
+export { sweepPage } from './vendor/glass-sweep';
+// fields
+export * from './components/glass-tabs';
+export * from './components/glass-select';
+export { default as GlassInput, INPUT_SHAKE, INPUT_ERROR } from './components/GlassInput.svelte';
+export { default as GlassInputError } from './components/GlassInputError.svelte';
+export { default as GlassSearch, SEARCH, SEARCH_QUICK } from './components/GlassSearch.svelte';
+export { default as GlassDateReel, DATE_REEL } from './components/GlassDateReel.svelte';

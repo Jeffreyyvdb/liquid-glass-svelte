@@ -41,6 +41,7 @@ export {
   setGlassPopupContext,
   getGlassPopupContext,
   GLASS_POPUP_CSS,
+  GLASS_POPUP_CANVAS_STYLE,
   OVER_CENTER,
   OVER_EDGE,
   SURFACE_CARD,
