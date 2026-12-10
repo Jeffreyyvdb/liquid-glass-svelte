@@ -60,3 +60,9 @@ export { useGlassCanvas } from './controls/glass/glass-canvas.svelte'
 
 export { default as GlassButton, type GlassButtonProps, type GlassButtonSize } from './components/GlassButton.svelte'
 export * from './components/glass-dropdown-menu'
+
+// overlays
+export * from './components/glass-accordion'
+export * from './components/glass-toast'
+// (`export *` from the vendored sweep, above, carries these already; named here so the group lists what it ships.)
+export { sweepPage, type SweepOptions, type SweepFrom, type SweepLook, type SweepWave } from './vendor/glass-sweep'
