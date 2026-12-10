@@ -9,10 +9,10 @@
 //   PROBE_GL=gpu …                draw with the machine's GPU instead of in software
 
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -82,6 +82,26 @@ const hosts = () =>
     })(),
   }))
 
+/** Glass off screen is not drawn, so bring each host into view and wait for it, top to bottom. */
+async function everyHostReady(page) {
+  const count = await page.evaluate(() => document.querySelectorAll('[data-glass-host]').length)
+  for (let i = 0; i < count; i++) {
+    await page.evaluate((n) => document.querySelectorAll('[data-glass-host]')[n]?.scrollIntoView({ block: 'center' }), i)
+    await until(page, (n) => document.querySelectorAll('[data-glass-host]')[n]?.hasAttribute('data-glass-ready') ?? true, i, 5_000)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
+// Each component group's own scenarios: scripts/probe/<group>.mjs, exporting any of withGlass,
+// withoutGlass and reducedMotion. Each gets the same page as the core scenarios, after them.
+const probeDir = join(root, 'scripts/probe')
+const groups = existsSync(probeDir)
+  ? await Promise.all(readdirSync(probeDir).filter((f) => f.endsWith('.mjs')).sort().map((f) => import(pathToFileURL(join(probeDir, f)).href)))
+  : []
+const runGroups = async (phase, page, label) => {
+  for (const group of groups) await group[phase]?.({ page, check, until, out, label })
+}
+
 async function open(page, errors, label) {
   await page.goto(url, { waitUntil: 'networkidle' })
   check(errors.length === 0, `${label}: the demo loads without an error`, errors.join(' | ').slice(0, 300))
@@ -95,7 +115,7 @@ async function withGlass(browser) {
   await open(page, errors, 'webgl2')
   check(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')), 'webgl2: this browser has WebGL2')
 
-  await until(page, () => [...document.querySelectorAll('[data-glass-host]')].every((el) => el.hasAttribute('data-glass-ready')))
+  await everyHostReady(page)
   const all = await page.evaluate(hosts)
   const unready = all.filter((host) => !host.ready)
   check(all.length >= 16 && unready.length === 0, 'webgl2: every [data-glass-host] gets data-glass-ready', `${all.length - unready.length}/${all.length}${unready.length ? `, not ready: ${unready.map((h) => h.name).join(', ')}` : ''}`)
@@ -192,6 +212,7 @@ async function withGlass(browser) {
   await page.click('[data-probe=lens] [role=radio]:has-text("Month")')
   check(await until(page, () => document.querySelector('[data-probe=lens] [aria-checked=true]')?.textContent.trim() === 'Month' && document.querySelector('[data-probe=lens] [role=radiogroup]').firstElementChild.tagName === 'CANVAS'), 'webgl2: glassLens() keeps the options working, its canvas first in the container')
 
+  await runGroups('withGlass', page, 'webgl2')
   check(errors.length === 0, 'webgl2: no error was logged along the way', errors.join(' | ').slice(0, 300))
   await page.close()
 }
@@ -236,6 +257,7 @@ async function withoutGlass(browser) {
   await page.screenshot({ path: join(out, 'menu-open-fallback.png') })
   await page.keyboard.press('Escape')
   check(await until(page, () => !document.querySelector('[data-probe=content-neck]')), 'no webgl2: the menu closes')
+  await runGroups('withoutGlass', page, 'no webgl2')
   check(errors.length === 0, 'no webgl2: no error was thrown along the way', errors.join(' | ').slice(0, 300))
   await context.close()
 }
@@ -245,11 +267,13 @@ async function reducedMotion(browser) {
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   await open(page, errors, 'reduced motion')
-  check(await until(page, () => [...document.querySelectorAll('[data-glass-host]')].every((el) => el.hasAttribute('data-glass-ready'))), 'reduced motion: every [data-glass-host] gets data-glass-ready')
+  await everyHostReady(page)
+  check(await page.evaluate(() => [...document.querySelectorAll('[data-glass-host]')].every((el) => el.hasAttribute('data-glass-ready'))), 'reduced motion: every [data-glass-host] gets data-glass-ready')
   await page.click('[data-probe=trigger-neck]')
   check(await until(page, () => document.querySelector('[data-probe=content-neck]')?.hasAttribute('data-open') && getComputedStyle(document.querySelector('[data-probe=content-neck] [role=menuitem]')).opacity === '1'), 'reduced motion: the menu opens')
   await page.keyboard.press('Escape')
   check(await until(page, () => !document.querySelector('[data-probe=content-neck]')), 'reduced motion: the menu closes')
+  await runGroups('reducedMotion', page, 'reduced motion')
   check(errors.length === 0, 'reduced motion: no error was thrown along the way', errors.join(' | ').slice(0, 300))
   await page.close()
 }

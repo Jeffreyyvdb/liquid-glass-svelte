@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
 	import {
 		GlassButton,
 		GlassDropdownMenu,
@@ -22,6 +23,11 @@
 	let tint = $state(0.6);
 	let view = $state('Week');
 	let chosen = $state('nothing yet');
+
+	// Each component group's demo is its own file, so ports can land side by side.
+	const sections = Object.entries(import.meta.glob<{ default: Component }>('./demos/*.svelte', { eager: true }))
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([, mod]) => mod.default);
 </script>
 
 {#snippet arrow()}
@@ -148,5 +154,8 @@
 				{/each}
 			</div>
 		</section>
+		{#each sections as Section, i (i)}
+			<Section />
+		{/each}
 	</div>
 </main>
