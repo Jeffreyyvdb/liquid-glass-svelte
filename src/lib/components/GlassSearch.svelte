@@ -43,6 +43,7 @@
 	import type { Snippet } from 'svelte';
 	import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from '../vendor/engine';
 	import type { GlassMaterial, GlassOptics } from '../core/glass-layer.svelte';
+	import { FIELD_OPTICS } from './field-optics';
 
 	export type GlassSearchItem = {
 		/** Identifies the result inside its layer. */
@@ -172,29 +173,7 @@
 @media (prefers-reduced-motion:reduce){[data-glass-arrive]{animation:glass-search-fade .15s ease-out}}
 `;
 
-	// The field's own glass, under yours: Button's glass with a frosted face that takes only a
-	// quarter of the kit's light (inner shading, the reflection across the top, the caustic), a
-	// hairline of dark on its very edge, and vivid colour through it. Inside that hairline its rim is
-	// a button's: no line of its own, only the light. The rim
-	// keeps its light, which leans towards the pointer as it moves around the field: that is why
-	// `light` stays as it is and only the face's shares are turned down. Its shadow is Card's: as
-	// soft, as deep and as faint, whatever the field's own height (Card casts its in CSS; here the
-	// glass casts it, so it follows the droplets too), and it begins right at the field's edge.
-	const OPTICS: GlassOptics = {
-		outlineColor: '#000000',
-		outlineAlpha: 0.13,
-		outlineWidth: 0.85,
-		inner: 0.25,
-		reflection: 0.25,
-		caustic: 0.25,
-		rim: 0.75,
-		mirror: 0.25,
-		saturation: 2,
-		shadow: 1.74,
-		shadowSoftness: 4.17,
-		shadowOffset: 1.82,
-		shadowFlush: true
-	};
+	const OPTICS = FIELD_OPTICS;
 
 	// The look before the glass draws (first paint, and the permanent look without WebGL2).
 	const fallback: Record<GlassMaterial, string> = {
