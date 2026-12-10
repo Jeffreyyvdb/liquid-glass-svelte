@@ -1680,6 +1680,8 @@ export const setGlassPopupContext = (popup: () => GlassPopup) =>
   })
 /** The popup a component above provides, or `null` (upstream's `useContext(GlassPopupContext)`). */
 export const getGlassPopupContext = (): GlassPopupContext | null => getContext<GlassPopupContext | undefined>(POPUP_CONTEXT) ?? null
+/** Provides no popup to the components below (upstream's `<GlassPopupContext.Provider value={null}>`): a group or a menu of your own inside a popup is not its anchor. Call it in a component's script. */
+export const clearGlassPopupContext = () => setContext<GlassPopupContext | undefined>(POPUP_CONTEXT, undefined)
 
 export type GlassPopupOptions = { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom; tempo?: GlassTempo }
 
