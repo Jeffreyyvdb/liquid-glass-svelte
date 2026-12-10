@@ -67,9 +67,14 @@ async function serve() {
   throw new Error(`The demo did not come up on ${url}.`)
 }
 
-/** What the page says about its glass, read in the page. */
+/**
+ * What the page says about its glass, read in the page. A GlassSlideToConfirm is left out of these
+ * core checks (its root has a `[data-glass-slide=thumb]`): it draws only its thumb's lens, while it
+ * is held or moving, and marks that with `data-glass-moving`, never `data-glass-ready`. The buttons
+ * group's own scenarios (scripts/probe/buttons.mjs) judge it.
+ */
 const hosts = () =>
-  [...document.querySelectorAll('[data-glass-host]')].map((el) => ({
+  [...document.querySelectorAll('[data-glass-host]:not(:has([data-glass-slide="thumb"]))')].map((el) => ({
     name: el.getAttribute('data-probe') ?? el.textContent.trim().slice(0, 24),
     ready: el.hasAttribute('data-glass-ready'),
     canvasFirst: el.firstElementChild?.tagName === 'CANVAS',
@@ -84,10 +89,10 @@ const hosts = () =>
 
 /** Glass off screen is not drawn, so bring each host into view and wait for it, top to bottom. */
 async function everyHostReady(page) {
-  const count = await page.evaluate(() => document.querySelectorAll('[data-glass-host]').length)
+  const count = await page.evaluate(() => document.querySelectorAll('[data-glass-host]:not(:has([data-glass-slide="thumb"]))').length)
   for (let i = 0; i < count; i++) {
-    await page.evaluate((n) => document.querySelectorAll('[data-glass-host]')[n]?.scrollIntoView({ block: 'center' }), i)
-    await until(page, (n) => document.querySelectorAll('[data-glass-host]')[n]?.hasAttribute('data-glass-ready') ?? true, i, 5_000)
+    await page.evaluate((n) => document.querySelectorAll('[data-glass-host]:not(:has([data-glass-slide="thumb"]))')[n]?.scrollIntoView({ block: 'center' }), i)
+    await until(page, (n) => document.querySelectorAll('[data-glass-host]:not(:has([data-glass-slide="thumb"]))')[n]?.hasAttribute('data-glass-ready') ?? true, i, 5_000)
   }
   await page.evaluate(() => window.scrollTo(0, 0))
 }
@@ -268,7 +273,7 @@ async function reducedMotion(browser) {
   page.on('pageerror', (error) => errors.push(String(error)))
   await open(page, errors, 'reduced motion')
   await everyHostReady(page)
-  check(await page.evaluate(() => [...document.querySelectorAll('[data-glass-host]')].every((el) => el.hasAttribute('data-glass-ready'))), 'reduced motion: every [data-glass-host] gets data-glass-ready')
+  check(await page.evaluate(() => [...document.querySelectorAll('[data-glass-host]:not(:has([data-glass-slide="thumb"]))')].every((el) => el.hasAttribute('data-glass-ready'))), 'reduced motion: every [data-glass-host] gets data-glass-ready')
   await page.click('[data-probe=trigger-neck]')
   check(await until(page, () => document.querySelector('[data-probe=content-neck]')?.hasAttribute('data-open') && getComputedStyle(document.querySelector('[data-probe=content-neck] [role=menuitem]')).opacity === '1'), 'reduced motion: the menu opens')
   await page.keyboard.press('Escape')

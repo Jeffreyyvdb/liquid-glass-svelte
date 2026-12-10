@@ -75,3 +75,11 @@ export { default as Switch, type SwitchProps } from './controls/Switch.svelte'
 export { default as Checkbox, type CheckboxProps } from './controls/Checkbox.svelte'
 export { createGlassCap, type GlassCapOptions } from './controls/glass-cap.svelte'
 export { default as Icon, iconNames, iconShapes, type IconName, type IconProps } from './controls/Icon.svelte'
+
+// buttons
+export { default as GlassBadge, type GlassBadgeProps } from './components/GlassBadge.svelte'
+export { default as GlassActionButton, type GlassActionButtonProps } from './components/GlassActionButton.svelte'
+export type { GlassActionState, GlassActionSweep } from './components/glass-action-button'
+export * from './components/glass-button-group'
+export { default as GlassSlideToConfirm, type GlassSlideToConfirmProps } from './components/GlassSlideToConfirm.svelte'
+export type { GlassSlideSize, GlassSlideState } from './components/glass-slide-to-confirm'
