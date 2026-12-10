@@ -12,23 +12,53 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 2. **Port the React layer, keep its logic.** In a `.tsx` file, every function, constant, CSS string
    and number that does not touch React is copied unchanged into the port. Only the React glue
    changes:
-   - `useEffect` / `useLayoutEffect` on a ref becomes an attachment (`{@attach}`) or `$effect`, with
-     the same cleanup.
-   - `useState` becomes `$state`, `useMemo` becomes `$derived`, `useRef` becomes a plain `let`.
+   - The body of a large `useEffect` (GlassLayer's, GlassLens's) is copied unchanged into a plain
+     function (`buildGlass`, `buildLens`) that takes the canvas, the effect's dependencies and its
+     refs, and returns the cleanup. The refs it reads stay `{ current }` objects, so the body stays
+     upstream's, line for line, and a diff against a newer upstream applies to it as it is.
+   - Around it, `useEffect` / `useLayoutEffect` becomes `$effect` with the same cleanup, and an
+     effect's dependency list becomes `$derived` values the effect reads. Anything the effect
+     calls goes in `untrack`, so only those values run it again.
+   - What the glass does to an element (a canvas as its first child, `data-glass-host`) is an
+     attachment (`{@attach glass(options)}`). Options given as a function are followed without
+     building the glass again.
+   - `useState` becomes `$state`, `useMemo` becomes `$derived`, a small `useRef` becomes a plain `let`.
    - `useSyncExternalStore` becomes `createSubscriber` from `svelte/reactivity`.
-   - `createContext` / `useContext` becomes `setContext` / `getContext` with a typed key.
-   - `children` becomes a `children` snippet. `asChild` becomes the `child` snippet pattern
-     `@ui-sdk/svelte` uses (read its docs before writing one).
-   - `<style href precedence>` becomes one `<style>` element added to `document.head` once, plus
-     `<svelte:head>` for server rendering.
+   - `createContext` / `useContext` becomes `setContext` / `getContext` with a `Symbol` key. The
+     value is a getter (`{ get popup() }`, `() => over`): a prop above may change.
+   - A hook (`useGlassPopup`) becomes a `create…` function that takes its options as a function
+     and returns `{ current }`.
+   - `children` becomes a `children` snippet.
+   - `asChild` becomes UI SDK Svelte's `render` snippet: `{#snippet render({ props, state, children })}`.
+     The caller spreads `props` on their own element and renders `children` inside it. The glass
+     reaches that element through `props`: an attachment passed to a UI SDK part is in what it
+     hands to `render`. So a component with `render` attaches `glass()` and does not render
+     `<GlassLayer />`.
+   - `<style href precedence>` becomes one `<style data-glass-css="<name>">` added to
+     `document.head` once (`injectGlassCss`). For server rendering, `GlassStyles.svelte` writes the
+     same styles with `<svelte:head>`, once, from the root layout.
    - `@ui-sdk/react/<x>` becomes `@ui-sdk/svelte/<x>`. Its props and parts follow the Svelte docs
      in `node_modules/@ui-sdk/svelte/docs/`, not React's.
 3. **Same DOM, same data attributes, same classes.** The engine and the CSS strings find elements by
    `data-glass-*` attributes and Tailwind classes. A port that renders a different tree breaks the
    glass quietly.
 4. **Same props, in Svelte's spelling.** `className` becomes `class`, and an `on<Event>` callback
-   keeps its name. A prop list stays complete: a dropped prop is a missing feature.
+   keeps its name. A prop list stays complete: a dropped prop is a missing feature. A prop type is
+   `ComponentProps<typeof Part> & { … }`, never `Omit<ComponentProps<…>, …>`: UI SDK's props
+   carry an index signature, and `Omit` over one turns every prop into `unknown`.
 5. **Icons are snippets.** Upstream passes Hugeicons elements. Here an `icon` prop is a `Snippet`.
+6. **A snippet cannot be read, so what upstream reads from its children is a prop.**
+   - Text that upstream splits into letters (`GlassSwap`, `GlassPopupText`, `spellLabel`) is a
+     string prop: `text` on those two, `label` on a button or a trigger. What is between the tags
+     is rendered as it is.
+   - Where upstream compares two React elements to see whether a button's face changed
+     (`sameLook`), `GlassSwap` compares the snippet it is handed, and a `look` value beside it.
+   - Where upstream clones each child to number it (`--glass-i` on a popup's items), the list
+     element takes `{@attach glassQueue}`, which numbers its DOM children and keeps them numbered.
+7. **`bun run probe` is the check.** A port is done when the probe draws it in a real browser: add
+   it to the demo page and assert on it in `scripts/probe.mjs`. Assert on what the page says
+   (`data-glass-ready`, an attribute, the order of events), not on frame times: WebGL in software
+   draws a few frames a second.
 
 ## Map
 
