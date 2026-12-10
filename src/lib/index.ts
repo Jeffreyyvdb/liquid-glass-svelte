@@ -60,3 +60,11 @@ export { useGlassCanvas } from './controls/glass/glass-canvas.svelte'
 
 export { default as GlassButton, type GlassButtonProps, type GlassButtonSize } from './components/GlassButton.svelte'
 export * from './components/glass-dropdown-menu'
+
+// surfaces
+export { default as GlassCard, type GlassCardProps } from './components/GlassCard.svelte'
+export * from './components/glass-menu'
+export * from './components/glass-popover'
+export * from './components/glass-dialog'
+export { default as GlassPopupReset } from './core/GlassPopupReset.svelte'
+export { clearGlassPopupContext } from './core/glass-popup.svelte'
