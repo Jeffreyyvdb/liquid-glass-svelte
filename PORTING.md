@@ -84,10 +84,10 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `glass-search.tsx` | `components/GlassSearch.svelte` | todo |
 | `glass-input.tsx` | `components/GlassInput.svelte` | todo |
 | `glass-dialog.tsx` | `components/glass-dialog/` | todo |
-| `glass-accordion.tsx` | `components/glass-accordion/` | todo |
-| `glass-toast.tsx` | `components/glass-toast/` | todo |
+| `glass-accordion.tsx` | `components/glass-accordion/` (`glass-accordion.ts` holds every non-React line, `context.ts` the contexts, one `.svelte` file per part) | done (single and multiple, pills and tiles, probed by click and by key) |
+| `glass-toast.tsx` | `components/glass-toast/` (`glass-toast.svelte.ts` holds every non-React line, `createFollow`, `createOneStand` and the `bindToast` body, `GlassToaster` renders `ToastHead` inside the region's own `render`, since there is no `createPortal`) | done (`toast()` raises each kind; announced, dismissed and left, probed) |
 | `glass-date-reel.tsx` | `components/GlassDateReel.svelte` | todo |
-| `glass-sweep.ts` | `vendor/glass-sweep.ts`, re-exported | verbatim |
+| `glass-sweep.ts` | `vendor/glass-sweep.ts`, re-exported (`sweepPage` and its types again under `// overlays`) | verbatim (upstream's docs show plain calls, so there is no Svelte helper; the demo runs `sweepPage` with `flushSync` from `svelte`) |
 | `index.ts` | `index.ts` | follows the ports |
 
 ## Checking a port against upstream
