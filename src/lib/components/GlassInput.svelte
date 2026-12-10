@@ -48,7 +48,8 @@
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { GlassMaterial, GlassOptics } from '../core/glass-layer.svelte';
 
-	import type { Without } from '../core/without';
+	/** Leaves out a prop UI SDK declares so this one can give it another type. With UI SDK's index signature the key itself stays accepted, so this does not forbid a prop; `Omit` would turn every other prop into `unknown`. */
+	type Without<T, K extends PropertyKey> = { [P in keyof T as P extends K ? never : P]: T[P] };
 
 	export type GlassInputSize = 'sm' | 'md' | 'lg';
 

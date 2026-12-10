@@ -133,7 +133,7 @@ async function select({ page, check, until, out, label }, mode) {
       `${label}: select: it opens as a plain frosted list`,
     )
   const options = await page.evaluate(() => [...document.querySelectorAll('[data-slot=select-content] [role=option]')].map((o) => o.textContent.trim()))
-  check(options.join('|') === 'Admin|Editor|Viewer|Guest (disabled)', `${label}: select: the list holds the options`, options.join('|'))
+  check(options.join('|') === '★ Admin|Editor|Viewer|Guest (disabled)', `${label}: select: the list holds the options`, options.join('|'))
   await until(page, () => [...document.querySelectorAll('[data-slot=select-content] [role=option]')].every((o) => parseFloat(getComputedStyle(o).opacity) > 0.98), null, LONG)
   await shot(page, out, mode === 'glass' ? 'select' : `select-${mode}`, trigger)
 
@@ -157,6 +157,14 @@ async function select({ page, check, until, out, label }, mode) {
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   check(await until(page, () => document.querySelector('[data-probe=select-value]').textContent === 'viewer', null, LONG) && (await until(page, closed, content, LONG)), `${label}: select: the keyboard chooses too`)
+
+  await page.focus(trigger)
+  await page.keyboard.press('ArrowDown')
+  await until(page, (sel) => document.querySelector(sel)?.hasAttribute('data-open'), content, LONG)
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Enter')
+  check(await until(page, () => document.querySelector('[data-probe=select-value]').textContent === 'admin', null, LONG), `${label}: select: the keyboard reaches an option whose label is a snippet`, await page.textContent('[data-probe=select-value]'))
 }
 
 // ---------------------------------------------------------------------------------------------

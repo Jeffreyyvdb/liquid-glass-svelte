@@ -2,12 +2,18 @@ import { createRawSnippet } from 'svelte'
 import { render } from 'svelte/server'
 import { describe, expect, it } from 'vitest'
 
-import { GlassCard, GlassDialogIcon } from '#lib'
+import { GlassCard, GlassDialogIcon, type GlassDialogContentProps } from '#lib'
 import Surfaces from './Surfaces.svelte'
 
 const body = (part: string) => render(Surfaces, { props: { part } }).body
 
 describe('surfaces rendered on the server', () => {
+  it('a dialog pane takes no render snippet, since it is always the glass card', () => {
+    // @ts-expect-error the pane renders itself
+    const props: GlassDialogContentProps = { render: createRawSnippet(() => ({ render: () => '<form></form>' })) }
+    expect(props).toBeTruthy()
+  })
+
   it('a dialog icon shows what it is given', () => {
     const children = createRawSnippet(() => ({ render: () => '<svg data-mark=""></svg>' }))
     expect(render(GlassDialogIcon, { props: { children } }).body).toContain('data-mark')

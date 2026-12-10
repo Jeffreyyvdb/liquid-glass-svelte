@@ -11,7 +11,8 @@
 	let range = $state('week');
 
 	const roles = [
-		{ value: 'admin', label: 'Admin' },
+		// A snippet label, as an app with an icon beside a name writes one: the keyboard still reaches it.
+		{ value: 'admin', label: adminLabel },
 		{ value: 'editor', label: 'Editor' },
 		{ value: 'viewer', label: 'Viewer' },
 		{ value: 'guest', label: 'Guest (disabled)', disabled: true }
@@ -81,6 +82,8 @@
 		<span class="text-sm font-medium">Role: <span data-probe="select-value">{role ?? 'none'}</span></span>
 	</div>
 </section>
+
+{#snippet adminLabel()}<span class="inline-flex items-center gap-2">★ Admin</span>{/snippet}
 
 {#snippet mail()}
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
