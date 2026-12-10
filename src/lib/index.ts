@@ -89,3 +89,11 @@ export * from './components/glass-accordion'
 export * from './components/glass-toast'
 // (`export *` from the vendored sweep, above, carries these already; named here so the group lists what it ships.)
 export { sweepPage, type SweepOptions, type SweepFrom, type SweepLook, type SweepWave } from './vendor/glass-sweep'
+
+// fields
+export * from './components/glass-tabs'
+export * from './components/glass-select'
+export { default as GlassInput, INPUT_SHAKE, INPUT_ERROR, type GlassInputProps, type GlassInputSize } from './components/GlassInput.svelte'
+export { default as GlassInputError, type GlassInputErrorProps } from './components/GlassInputError.svelte'
+export { default as GlassSearch, SEARCH, SEARCH_QUICK, type GlassSearchProps, type GlassSearchLayer, type GlassSearchItem } from './components/GlassSearch.svelte'
+export { default as GlassDateReel, DATE_REEL, type GlassDateReelProps, type GlassDateReelMode } from './components/GlassDateReel.svelte'

@@ -71,22 +71,22 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | done (the controls ran them first: `useGlassCanvas` takes a second argument, `repaintOn`, because nothing wakes a control when a value its `step` or `draw` reads changes, as a React render does) |
 | `glass-button.tsx` | `components/GlassButton.svelte` | done |
 | `glass-action-button.tsx` | `components/GlassActionButton.svelte` | done |
-| `glass-tabs.tsx` | `components/glass-tabs/` | todo |
+| `glass-tabs.tsx` | `components/glass-tabs/` | done (`highlightClassName` is `highlightClass`; the container has no `data-glass-host`, the lens is not a glass layer; the lens follows a key press without travelling, as upstream's does) |
 | `glass-badge.tsx` | `components/GlassBadge.svelte` | done |
 | `glass-slide-to-confirm.tsx` | `components/GlassSlideToConfirm.svelte` | done (its root never gets `data-glass-ready`: it draws only the thumb's lens, which `data-glass-moving` marks) |
 | `glass-card.tsx` | `components/GlassCard.svelte` | done (a `div` the glass is attached to, so a part's `render` can hand it its props) |
 | `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx` (with its exported `useGlassCap`), `controls/Icon.tsx` | `controls/RangeSlider.svelte`, `controls/Switch.svelte`, `controls/Checkbox.svelte`, `controls/glass-cap.svelte.ts` (`createGlassCap`), `controls/Icon.svelte` | done (without WebGL2 they work and keep their place, but draw nothing: upstream has no CSS look for them either; the slider's drag is on its track, as upstream's, so `SliderControl` is not used) |
-| `glass-select.tsx` | `components/glass-select/` | todo |
+| `glass-select.tsx` | `components/glass-select/` | done (the closed list stays mounted, hidden: UI SDK Svelte does not unmount Select content) |
 | `glass-button-group.tsx` | `components/glass-button-group/` | done (a group of groups says so with `groups`) |
 | `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done (the trigger's `render` inside a GlassButtonGroup waits for that port) |
 | `glass-popover.tsx` | `components/glass-popover/` | done |
 | `glass-menu.tsx` | `components/glass-menu/` | done (`grow` probed; the trigger's `render` inside a GlassButtonGroup waits for that port) |
-| `glass-search.tsx` | `components/GlassSearch.svelte` | todo |
-| `glass-input.tsx` | `components/GlassInput.svelte` | todo |
+| `glass-search.tsx` | `components/GlassSearch.svelte` | done (its arrival keyframes are added to the page when it mounts, not by `GlassStyles` on the server) |
+| `glass-input.tsx` | `components/GlassInput.svelte`, `GlassInputError.svelte`, `GlassInputErrorPill.svelte` | done (`inputClassName` is `inputClass`; the clear droplet and the shake are the same as upstream's) |
 | `glass-dialog.tsx` | `components/glass-dialog/` | done (the dialog and the alert dialog; `GlassDialogFooter` counts its own elements) |
 | `glass-accordion.tsx` | `components/glass-accordion/` (`glass-accordion.ts` holds every non-React line, `context.ts` the contexts, one `.svelte` file per part) | done (single and multiple, pills and tiles, probed by click and by key) |
 | `glass-toast.tsx` | `components/glass-toast/` (`glass-toast.svelte.ts` holds every non-React line, `createFollow`, `createOneStand` and the `bindToast` body, `GlassToaster` renders `ToastHead` inside the region's own `render`, since there is no `createPortal`) | done (`toast()` raises each kind; announced, dismissed and left, probed) |
-| `glass-date-reel.tsx` | `components/GlassDateReel.svelte` | todo |
+| `glass-date-reel.tsx` | `components/GlassDateReel.svelte`, `components/glass-date-reel/` (`reels.ts` holds upstream's model and loop, copied) | done (the page's language is read once mounted, so a server render and the first client render are English) |
 | `glass-sweep.ts` | `vendor/glass-sweep.ts`, re-exported (`sweepPage` and its types again under `// overlays`) | verbatim (upstream's docs show plain calls, so there is no Svelte helper; the demo runs `sweepPage` with `flushSync` from `svelte`) |
 | `index.ts` | `index.ts` | follows the ports |
 
