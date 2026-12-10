@@ -60,3 +60,10 @@ export { useGlassCanvas } from './controls/glass/glass-canvas.svelte'
 
 export { default as GlassButton, type GlassButtonProps, type GlassButtonSize } from './components/GlassButton.svelte'
 export * from './components/glass-dropdown-menu'
+
+// controls
+export { default as RangeSlider, type RangeSliderProps } from './controls/RangeSlider.svelte'
+export { default as Switch, type SwitchProps } from './controls/Switch.svelte'
+export { default as Checkbox, type CheckboxProps } from './controls/Checkbox.svelte'
+export { createGlassCap, type GlassCapOptions } from './controls/glass-cap.svelte'
+export { default as Icon, iconNames, iconShapes, type IconName, type IconProps } from './controls/Icon.svelte'
