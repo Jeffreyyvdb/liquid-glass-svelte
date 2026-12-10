@@ -45,7 +45,7 @@
 	// the white tint is heavier than its 60%, so what is on a light card reads over any colour. No
 	// colour split, no light. The drop shadow is CSS (SHADOW, below), two soft layers under the card,
 	// so it reads the same at every card size.
-	const CARD_OPTICS: GlassOptics = {
+	export const CARD_OPTICS: GlassOptics = {
 		bendMode: 'radial',
 		// Light glass has neither line: their colours and widths stay, so a `borderAlpha` or an
 		// `outlineAlpha` of yours is all it takes to draw one.

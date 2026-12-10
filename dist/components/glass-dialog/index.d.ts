@@ -8,3 +8,4 @@ export { default as GlassDialogTitle, type GlassDialogTitleProps } from './Glass
 export { default as GlassDialogDescription, type GlassDialogDescriptionProps } from './GlassDialogDescription.svelte';
 export { default as GlassDialogFooter, type GlassDialogFooterProps } from './GlassDialogFooter.svelte';
 export { default as GlassDialogClose, type GlassDialogCloseProps } from './GlassDialogClose.svelte';
+export { PANE as GLASS_PANE_OPTICS, PANE_DARK as GLASS_PANE_DARK_OPTICS } from './shared';

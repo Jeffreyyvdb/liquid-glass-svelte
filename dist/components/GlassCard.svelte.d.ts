@@ -16,6 +16,7 @@ export type GlassCardProps = {
     class?: string;
     style?: string;
 } & HTMLAttributes<HTMLDivElement>;
+export declare const CARD_OPTICS: GlassOptics;
 declare const GlassCard: import("svelte").Component<GlassCardProps, {}, "">;
 type GlassCard = ReturnType<typeof GlassCard>;
 export default GlassCard;
