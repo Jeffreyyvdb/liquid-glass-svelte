@@ -17,6 +17,7 @@ export { glassLens, bindGlassLens, GLASS_LENS_CANVAS_STYLE } from './core/glass-
 export { createGlassPopup, setGlassPopupContext, getGlassPopupContext, GLASS_POPUP_CSS, GLASS_POPUP_CANVAS_STYLE, OVER_CENTER, OVER_EDGE, SURFACE_CARD, } from './core/glass-popup.svelte';
 export { default as GlassPopupSurface } from './core/GlassPopupSurface.svelte';
 export { default as GlassPopupAnchor } from './core/GlassPopupAnchor.svelte';
+export { glassPopupAnchor } from './core/glass-popup-anchor';
 export { default as GlassPopupText } from './core/GlassPopupText.svelte';
 export { glassQueue } from './core/glass-queue';
 export { useSyncedState, useElementSize, focusRing } from './controls/shared.svelte';

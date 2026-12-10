@@ -15,7 +15,8 @@
 // badge's positioned parent speeds the flow up. Reduced motion: still, centred text.
 // Without WebGL2 a CSS marquee runs instead. COPY VERBATIM. MIT.
 import { drawAround, drawDom } from '../vendor/dom-snapshot';
-import { getGlassEngine, rgbCss, surfaceColorOf } from '../vendor/engine';
+import { getGlassEngine, rgbCss } from '../vendor/engine';
+import { surfaceRgbOf } from '../core/surface-color';
 const OPTION_UNITS = 80;
 const OPTICS = (OPTION_UNITS * 1.35) / 120;
 const HOVER_SPEED = 3.5;
@@ -42,8 +43,7 @@ export function buildBadge(canvas, { children, dotColor, speed, tint }) {
     const measure = () => {
         w = host.offsetWidth;
         h = host.offsetHeight;
-        const s = engine.resolveColor(surfaceColorOf(host.parentElement));
-        surface = [s[0], s[1], s[2]];
+        surface = surfaceRgbOf(engine, host.parentElement);
         const had = 'glassReady' in host.dataset;
         if (had)
             delete host.dataset.glassReady;

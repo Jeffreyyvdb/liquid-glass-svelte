@@ -79,7 +79,11 @@
 		class?: string;
 		/** On the native input inside. */
 		inputClass?: string;
-	} & Without<ComponentProps<typeof Input>, 'class' | 'size' | 'render' | 'children'>;
+	} & Without<ComponentProps<typeof Input>, 'class' | 'size' | 'render' | 'children'> & {
+		/** The field is UI SDK's input inside the glass; it renders no element of yours and has no children. */
+		render?: never;
+		children?: never;
+	};
 
 	// Text is 16 px on a phone at every size, or iOS zooms the page in on focus.
 	const sizes: Record<GlassInputSize, { h: number; pad: number; text: string; icon: string }> = {
