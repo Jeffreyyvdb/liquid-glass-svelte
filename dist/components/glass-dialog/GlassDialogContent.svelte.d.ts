@@ -1,6 +1,5 @@
 import { DialogContent } from '@ui-sdk/svelte/dialog';
 import type { ComponentProps } from 'svelte';
-import type { Without } from '../../core/without';
 import type { GlassCardProps } from '../GlassCard.svelte';
 export type GlassDialogContentProps = {
     class?: string;
@@ -10,7 +9,10 @@ export type GlassDialogContentProps = {
     tint?: number;
     /** The pane's glass: how much the page is frosted, in px like CSS `blur()` (default 10.25). */
     blur?: number;
-} & Pick<GlassCardProps, 'optics'> & Without<ComponentProps<typeof DialogContent>, 'render'>;
+} & Pick<GlassCardProps, 'optics'> & ComponentProps<typeof DialogContent> & {
+    /** The pane is the glass card, so the element it renders is not yours to choose. */
+    render?: never;
+};
 declare const GlassDialogContent: import("svelte").Component<GlassDialogContentProps, {}, "">;
 type GlassDialogContent = ReturnType<typeof GlassDialogContent>;
 export default GlassDialogContent;

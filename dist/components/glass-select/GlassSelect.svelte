@@ -52,10 +52,8 @@
 	}: GlassSelectProps = $props();
 
 	const popup = createGlassPopup(() => ({ matchWidth: true, tempo }));
-	// With the options as data, the trigger shows the chosen label before the list has ever opened (and on the server). A snippet label has no text to hand over, so that option is left to its rendered item.
-	const items = $derived(
-		options.flatMap((o) => (typeof o.label === 'function' ? [] : [{ value: o.value, label: String(o.label), disabled: o.disabled }]))
-	);
+	// With the options as data, the trigger shows the chosen label before the list has ever opened (and on the server), and the keyboard reaches every option. A snippet label has no text to hand over, so that option goes by its value.
+	const items = $derived(options.map((o) => ({ value: o.value, label: typeof o.label === 'function' ? String(o.value) : String(o.label), disabled: o.disabled })));
 </script>
 
 {#snippet content(part: string | number | Snippet)}
