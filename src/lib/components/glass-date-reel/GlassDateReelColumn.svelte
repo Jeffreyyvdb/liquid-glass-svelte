@@ -238,8 +238,7 @@
 	const itemStyle = `height: ${DATE_REEL.row}px; margin-top: ${-DATE_REEL.row / 2}px; line-height: ${DATE_REEL.row}px; opacity: 0`;
 </script>
 
-<!-- The pointer and key handlers turn the reel; UI SDK's segment inside it is what assistive technology and the keyboard reach. -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_no_static_element_interactions: the handlers turn the reel; the keyboard and assistive technology reach UI SDK's segment inside it -->
 <div
 	bind:this={el}
 	data-reel={segment.type}

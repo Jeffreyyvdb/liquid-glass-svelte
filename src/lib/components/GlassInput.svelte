@@ -202,7 +202,7 @@
 	const field = $derived(controller ?? own);
 	// Whether there is text: the value when it is yours, else what the field holds after each change
 	// (read back from the field, so a change your `onValueChange` cancels changes nothing here).
-	// svelte-ignore state_referenced_locally
+	// svelte-ignore state_referenced_locally: `defaultValue` only seeds it
 	let typed = $state((defaultValue ?? '') !== '');
 	const filled = $derived(value !== undefined ? value !== '' : typed);
 	const out = $derived(clearable && filled && !disabled && !readOnly);

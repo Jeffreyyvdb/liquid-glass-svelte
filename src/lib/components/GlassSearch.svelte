@@ -259,7 +259,7 @@
 	const glassOptics = $derived<GlassOptics>({ ...OPTICS, ...optics, dark: { ...OPTICS.dark, ...optics?.dark } });
 	const controller = createCommandController();
 	let query = $state('');
-	// svelte-ignore state_referenced_locally
+	// svelte-ignore state_referenced_locally: `defaultLayer` only seeds the choice
 	let layer = $state<string | null>(defaultLayer);
 	const chosen = $derived(layers.find((l) => l.value === layer) ?? null);
 	// Looking: something is typed, or one layer is chosen (it lists what it has).
