@@ -31,7 +31,11 @@ export type GlassInputProps = {
     class?: string;
     /** On the native input inside. */
     inputClass?: string;
-} & Without<ComponentProps<typeof Input>, 'class' | 'size' | 'render' | 'children'>;
+} & Without<ComponentProps<typeof Input>, 'class' | 'size' | 'render' | 'children'> & {
+    /** The field is UI SDK's input inside the glass; it renders no element of yours and has no children. */
+    render?: never;
+    children?: never;
+};
 /**
  * The shake of a value that fails its check: these steps of `translateX` (px) in this long (ms),
  * each step on this curve (motion's easeIn). Lué Studio's numbers: do not tune them casually.

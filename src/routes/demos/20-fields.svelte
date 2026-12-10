@@ -142,6 +142,9 @@
 			<GlassDateReel mode="time" aria-label="Time" minuteStep={5} hourCycle={24} bind:value={clock} />
 		</div>
 		<span class="text-sm font-medium">Time: <span data-probe="datereel-time-value">{clock ?? 'none'}</span></span>
+		<div data-probe="datereel-now">
+			<GlassDateReel mode="date" aria-label="Today" name="today" intro={false} />
+		</div>
 	</div>
 </section>
 

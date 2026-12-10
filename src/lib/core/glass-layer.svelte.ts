@@ -60,7 +60,6 @@ import {
   rgbCss,
   smooth,
   stepSpring,
-  surfaceColorOf,
   onGlassTempo,
   tempoOf,
   type GlassTempo,
@@ -68,6 +67,7 @@ import {
   type Rgb,
   type Spring,
 } from '../vendor/engine'
+import { surfaceRgbOf } from './surface-color'
 
 export type GlassMaterial = 'clear' | 'tinted'
 export type GlassDroplet = 'none' | 'apart' | 'merged'
@@ -621,8 +621,7 @@ function buildGlass(
           budPull = buds.length ? Math.max(0, w / 2 - (buds[0].x - buds[0].r - Math.max(0, buds[1].x - buds[1].r - buds[0].x - buds[0].r))) : 0
           // Springs step before shapes are read: one more frame lets the droplet start moving.
           if (hasDroplet !== had) engine.wake()
-          const s = engine.resolveColor(surfaceColorOf(host.parentElement))
-          surface = [s[0], s[1], s[2]]
+          surface = surfaceRgbOf(engine, host.parentElement)
           if (clear) {
             const o = tuneRef.current.optics
             const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2]

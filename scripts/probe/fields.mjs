@@ -284,6 +284,12 @@ async function dateReel({ page, check, until, out, label }, mode) {
     const now = new Function('sel', `return (${heldSrc})(sel)`)(sel)
     return Object.entries(want).every(([k, v]) => now[k] === v)
   }, [sel, want, held.toString()], LONG)
+  const today = await until(page, () => {
+    const d = new Date()
+    const want = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    return document.querySelector('[data-probe=datereel-now] input[type=hidden]')?.value === want
+  }, null, LONG)
+  check(today, `${label}: date reel: left without a value, it starts at the browser's today`, await page.evaluate(() => document.querySelector('[data-probe=datereel-now] input[type=hidden]')?.value))
   await centre(page, full)
 
   check(await page.evaluate((sel) => document.querySelector(`${sel} [role=group]`)?.getAttribute('aria-label') === 'Send at' && document.querySelectorAll(`${sel} input[role=spinbutton]`).length === 6, full), `${label}: date reel: a group of six spinbuttons, UI SDK's, under the reels`)

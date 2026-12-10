@@ -61,7 +61,8 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 import { getContext, setContext, untrack } from 'svelte';
 import { drawAround, drawDom } from '../vendor/dom-snapshot';
-import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf } from '../vendor/engine';
+import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, tempoOf } from '../vendor/engine';
+import { surfaceRgbOf } from './surface-color';
 import { whenSettled } from './glass-layer.svelte';
 const DESIGN_HEIGHT = 120;
 /** The control is GlassButton's glass: its tint, no frost, its light and shadow. */
@@ -1007,8 +1008,7 @@ function createMorph(matchWidth, opening, from) {
     const readColours = () => {
         if (!host || !engine)
             return;
-        const s = engine.resolveColor(surfaceColorOf(host.parentElement));
-        surface = [s[0], s[1], s[2]];
+        const s = (surface = surfaceRgbOf(engine, host.parentElement));
         let light = 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2] > 0.5;
         tint = light ? [1, 1, 1] : [0, 0, 0];
         cover = TINT;

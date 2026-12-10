@@ -110,6 +110,10 @@
 				<label class="flex items-center gap-2 text-sm font-medium">
 					tint <input type="range" min="0" max="1" step="0.05" bind:value={tint} />
 				</label>
+				<!-- A row's faint hover wash under the glass: the glass reads the colour it makes over the page, not black. -->
+				<div class="rounded-2xl bg-black/5 p-2">
+					<a data-probe="washed" href="#menus" class="inline-flex h-12 items-center rounded-full px-6 font-semibold" {@attach glass({ material: 'clear' })}>On a faint wash</a>
+				</div>
 			</div>
 		</section>
 

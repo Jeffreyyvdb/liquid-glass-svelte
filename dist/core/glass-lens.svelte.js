@@ -34,7 +34,8 @@
 // Without WebGL2 or with reduced motion the highlight simply jumps. COPY VERBATIM. MIT.
 import { untrack } from 'svelte';
 import { drawAround } from '../vendor/dom-snapshot';
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf } from '../vendor/engine';
+import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring } from '../vendor/engine';
+import { surfaceRgbOf } from './surface-color';
 import { ensureGlassStyles } from './glass-layer.svelte';
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80;
@@ -443,8 +444,7 @@ function buildLens(canvas, { disabled, orientation }, syncRef) {
             return null;
         const c = engine.resolveColor(getComputedStyle(hl).backgroundColor);
         color = [c[0], c[1], c[2]];
-        const s = engine.resolveColor(surfaceColorOf(root.parentElement));
-        surface = [s[0], s[1], s[2]];
+        const s = (surface = surfaceRgbOf(engine, root.parentElement));
         const t = engine.resolveColor(getComputedStyle(root).backgroundColor);
         track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])];
         const st = getComputedStyle(el);

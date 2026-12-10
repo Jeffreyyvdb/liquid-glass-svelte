@@ -43,7 +43,8 @@
 import { untrack } from 'svelte';
 import { createSubscriber } from 'svelte/reactivity';
 import { drawAround, drawDom } from '../vendor/dom-snapshot';
-import { BUD, DESIGN_HEIGHT, PULL, SPRINGS, TEMPO_CSS, clamp, cohesionSoftness, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, onGlassTempo, tempoOf, } from '../vendor/engine';
+import { BUD, DESIGN_HEIGHT, PULL, SPRINGS, TEMPO_CSS, clamp, cohesionSoftness, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, onGlassTempo, tempoOf, } from '../vendor/engine';
+import { surfaceRgbOf } from './surface-color';
 /** Size of the hover/press response. Matches the kit's Button. */
 const PRESS_SCALE = 1.08;
 const HOVER_SCALE = 1.04;
@@ -444,8 +445,7 @@ function buildGlass(canvas, { material, backdrop, live, roomX, roomY, fixedWidth
                 // Springs step before shapes are read: one more frame lets the droplet start moving.
                 if (hasDroplet !== had)
                     engine.wake();
-                const s = engine.resolveColor(surfaceColorOf(host.parentElement));
-                surface = [s[0], s[1], s[2]];
+                surface = surfaceRgbOf(engine, host.parentElement);
                 if (clear) {
                     const o = tuneRef.current.optics;
                     const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2];

@@ -21,6 +21,8 @@
 			{ value: 'people', label: 'People', icon: grid, items: [{ value: 'nora', label: 'Nora' }] }
 		]}
 	/>
+{:else if part === 'now'}
+	<GlassDateReel mode="date" aria-label="Day" name="day" />
 {:else if part === 'time'}
 	<GlassDateReel mode="time" aria-label="At" defaultValue="09:30" hourCycle={24} />
 {:else}

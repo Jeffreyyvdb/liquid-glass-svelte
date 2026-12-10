@@ -156,10 +156,33 @@ async function withGlass(browser) {
   })
   check(swapped, 'webgl2: a label that changes comes in letter by letter, an icon as one piece')
 
+  // The glass's own pixels, in the middle of its body: what is drawn under the anchor, not the page beside it.
+  await page.evaluate(() => {
+    window.__lightOf = (canvas) => {
+      const host = canvas.parentElement.getBoundingClientRect()
+      const box = canvas.getBoundingClientRect()
+      const sx = canvas.width / box.width
+      const sy = canvas.height / box.height
+      const x = Math.round((host.left + host.width * 0.3 - box.left) * sx)
+      const y = Math.round((host.top + host.height * 0.3 - box.top) * sy)
+      const data = canvas.getContext('2d').getImageData(x, y, Math.max(1, Math.round(host.width * 0.4 * sx)), Math.max(1, Math.round(host.height * 0.4 * sy))).data
+      let sum = 0
+      for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2]
+      return sum / (data.length / 4) / 3
+    }
+  })
+  const body = () => page.evaluate(() => window.__lightOf(document.querySelector('[data-probe=own] > canvas')))
   await page.evaluate(() => (window.__own = document.querySelector('[data-probe=own] > canvas')))
+  const lightBefore = await body()
   await page.locator('[data-probe=attachment] input[type=range]').fill('0.2')
-  await page.waitForTimeout(300)
-  check(await page.evaluate(() => window.__own === document.querySelector('[data-probe=own] > canvas') && document.querySelector('[data-probe=own]').hasAttribute('data-glass-ready')), 'webgl2: glass() takes a new tint on the same canvas, without building the glass again')
+  const retinted = await until(page, ([before]) => {
+    const canvas = document.querySelector('[data-probe=own] > canvas')
+    return !!canvas && Math.abs(window.__lightOf(canvas) - before) > 3
+  }, [lightBefore], 15_000)
+  const lightAfter = await body()
+  check(retinted && (await page.evaluate(() => window.__own === document.querySelector('[data-probe=own] > canvas') && document.querySelector('[data-probe=own]').hasAttribute('data-glass-ready'))), 'webgl2: glass() draws a new tint on the same canvas, without building the glass again', `body light ${lightBefore.toFixed(1)} -> ${lightAfter.toFixed(1)}`)
+  const washed = await until(page, () => document.querySelector('[data-probe=washed]')?.getAttribute('data-glass-tone') === 'light')
+  check(washed, 'webgl2: glass over a faint black wash on a light page stays light glass', await page.getAttribute('[data-probe=washed]', 'data-glass-tone'))
   await page.uncheck('[data-probe=toggle]')
   const gone = await until(page, () => {
     const el = document.querySelector('[data-probe=own]')

@@ -52,6 +52,10 @@ describe('fields rendered on the server', () => {
     expect(html).toContain('data-reel-intro')
   })
 
+  it('a date reel left without a value leaves now to the browser: the server sends it empty', () => {
+    expect(body('now')).toMatch(/<input[^>]*data-slot="date-input-hidden-input"[^>]*name="day"[^>]*value=""/)
+  })
+
   it('a time reel has an hour and a minute, and no AM or PM on a 24 hour clock', () => {
     const html = body('time')
     expect(html.match(/data-reel="/g)).toHaveLength(2)

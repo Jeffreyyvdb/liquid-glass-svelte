@@ -43,7 +43,7 @@
 		mode?: GlassDateReelMode;
 		/** The value, as UI SDK's Date Input takes it: `"2026-12-10T09:00"`, `"2026-12-10"` or `"09:00"`. Bind it to control the picker. */
 		value?: string | null;
-		/** The value it starts with when uncontrolled. Left out, the reels start at now, read on the server and again in the browser (as upstream does), so a server-rendered page whose clocks may differ should pass one. */
+		/** The value it starts with when uncontrolled. Left out, the reels start at now, read in the browser once mounted (the server renders the picker empty). */
 		defaultValue?: string | null;
 		/** Runs once a reel has come to rest on a new entry, and on every change from the keyboard. */
 		onValueChange?: DateInputProps['onValueChange'];
@@ -119,7 +119,13 @@
 		return locale ?? (document.documentElement.lang || navigator.language);
 	});
 
-	const start = untrack(() => (value === undefined && defaultValue === undefined ? nowValue(mode, minuteStep) : defaultValue));
+	// Left without a value, the reels start at now. The server and the browser each have their own now, and their
+	// own time zone, so now is read once mounted: both renders start empty, and the picker is made again at now.
+	const fromNow = untrack(() => value === undefined && defaultValue === undefined);
+	let start = $state(untrack(() => defaultValue));
+	$effect(() => {
+		if (fromNow) start = nowValue(untrack(() => mode), untrack(() => minuteStep));
+	});
 	const segmentsRef = { current: [] as DateInputSegmentData[] };
 	let root = $state<HTMLDivElement>();
 	let introState = $state<'wait' | 'play' | 'done'>(untrack(() => (intro ? 'wait' : 'done')));
@@ -193,9 +199,11 @@
 {/snippet}
 
 <div bind:this={root} data-reel-intro={introState === 'wait' ? '' : undefined} class="relative inline-flex select-none {className}">
-	{#if mode === 'time'}
-		<TimeInput {...shared as ComponentProps<typeof TimeInput>} bind:value children={reelRow as never} />
-	{:else}
-		<DateInputRoot {...shared as DateInputProps} bind:value granularity={mode === 'date' ? 'day' : 'minute'} {unavailable} children={reelRow as never} />
-	{/if}
+	{#key start}
+		{#if mode === 'time'}
+			<TimeInput {...shared as ComponentProps<typeof TimeInput>} bind:value children={reelRow as never} />
+		{:else}
+			<DateInputRoot {...shared as DateInputProps} bind:value granularity={mode === 'date' ? 'day' : 'minute'} {unavailable} children={reelRow as never} />
+		{/if}
+	{/key}
 </div>
