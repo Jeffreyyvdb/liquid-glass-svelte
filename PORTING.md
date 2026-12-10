@@ -71,22 +71,22 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | ported, not run: nothing uses them until the controls are ported |
 | `glass-button.tsx` | `components/GlassButton.svelte` | done |
 | `glass-action-button.tsx` | `components/GlassActionButton.svelte` | todo |
-| `glass-tabs.tsx` | `components/glass-tabs/` | todo |
+| `glass-tabs.tsx` | `components/glass-tabs/` | done (`highlightClassName` is `highlightClass`; the container has no `data-glass-host`, the lens is not a glass layer; the lens follows a key press without travelling, as upstream's does) |
 | `glass-badge.tsx` | `components/GlassBadge.svelte` | todo |
 | `glass-slide-to-confirm.tsx` | `components/GlassSlideToConfirm.svelte` | todo |
 | `glass-card.tsx` | `components/GlassCard.svelte` | todo |
 | `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx`, `controls/Icon.tsx` | `controls/` | todo |
-| `glass-select.tsx` | `components/glass-select/` | todo |
+| `glass-select.tsx` | `components/glass-select/` | done (the closed list stays mounted, hidden: UI SDK Svelte does not unmount Select content) |
 | `glass-button-group.tsx` | `components/glass-button-group/` | todo |
 | `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done (the trigger's `render` inside a GlassButtonGroup waits for that port) |
 | `glass-popover.tsx` | `components/glass-popover/` | todo |
 | `glass-menu.tsx` | `components/glass-menu/` | todo |
-| `glass-search.tsx` | `components/GlassSearch.svelte` | todo |
-| `glass-input.tsx` | `components/GlassInput.svelte` | todo |
+| `glass-search.tsx` | `components/GlassSearch.svelte` | done (its arrival keyframes are added to the page when it mounts, not by `GlassStyles` on the server) |
+| `glass-input.tsx` | `components/GlassInput.svelte`, `GlassInputError.svelte`, `GlassInputErrorPill.svelte` | done (`inputClassName` is `inputClass`; the clear droplet and the shake are the same as upstream's) |
 | `glass-dialog.tsx` | `components/glass-dialog/` | todo |
 | `glass-accordion.tsx` | `components/glass-accordion/` | todo |
 | `glass-toast.tsx` | `components/glass-toast/` | todo |
-| `glass-date-reel.tsx` | `components/GlassDateReel.svelte` | todo |
+| `glass-date-reel.tsx` | `components/GlassDateReel.svelte`, `components/glass-date-reel/` (`reels.ts` holds upstream's model and loop, copied) | done (the page's language is read once mounted, so a server render and the first client render are English) |
 | `glass-sweep.ts` | `vendor/glass-sweep.ts`, re-exported | verbatim |
 | `index.ts` | `index.ts` | follows the ports |
 
