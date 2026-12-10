@@ -47,6 +47,7 @@
 	import { Input, InputGroup, createInputController } from '@ui-sdk/svelte/input';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { GlassMaterial, GlassOptics } from '../core/glass-layer.svelte';
+	import { FIELD_OPTICS } from './field-optics';
 
 	/** Leaves out a prop UI SDK declares so this one can give it another type. With UI SDK's index signature the key itself stays accepted, so this does not forbid a prop; `Omit` would turn every other prop into `unknown`. */
 	type Without<T, K extends PropertyKey> = { [P in keyof T as P extends K ? never : P]: T[P] };
@@ -96,24 +97,7 @@
 	// field, and the engine's gap (DROPLET_GAP in glass-layer.svelte.ts, 0.25). The text's room closes by it.
 	const APART = 1.25;
 
-	// Search's field glass: Button's glass with a frosted face that takes a quarter of the kit's
-	// light, a hairline of dark on its very edge, vivid colour through it and Card's shadow. The same
-	// values as OPTICS in GlassSearch.svelte, so a field and a search field side by side are one material.
-	const OPTICS: GlassOptics = {
-		outlineColor: '#000000',
-		outlineAlpha: 0.13,
-		outlineWidth: 0.85,
-		inner: 0.25,
-		reflection: 0.25,
-		caustic: 0.25,
-		rim: 0.75,
-		mirror: 0.25,
-		saturation: 2,
-		shadow: 1.74,
-		shadowSoftness: 4.17,
-		shadowOffset: 1.82,
-		shadowFlush: true
-	};
+	const OPTICS = FIELD_OPTICS;
 
 	// The look before the glass draws (first paint, and the permanent look without WebGL2).
 	const fallback: Record<GlassMaterial, string> = {
