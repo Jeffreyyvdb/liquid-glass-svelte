@@ -83,3 +83,9 @@ export type { GlassActionState, GlassActionSweep } from './components/glass-acti
 export * from './components/glass-button-group'
 export { default as GlassSlideToConfirm, type GlassSlideToConfirmProps } from './components/GlassSlideToConfirm.svelte'
 export type { GlassSlideSize, GlassSlideState } from './components/glass-slide-to-confirm'
+
+// overlays
+export * from './components/glass-accordion'
+export * from './components/glass-toast'
+// (`export *` from the vendored sweep, above, carries these already; named here so the group lists what it ships.)
+export { sweepPage, type SweepOptions, type SweepFrom, type SweepLook, type SweepWave } from './vendor/glass-sweep'
