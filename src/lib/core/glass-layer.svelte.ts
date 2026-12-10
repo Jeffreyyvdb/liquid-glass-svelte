@@ -1103,11 +1103,13 @@ function buildGlass(
     // the page around that box has not, so the picture is taken again (one with room to spare,
     // read from where the glass now is, would show the page sliding the wrong way). A box that
     // scrolls under the glass is read as the page behind still glass is, and one that scrolls
-    // elsewhere on the page is nothing to the glass: it draws nothing.
+    // elsewhere on the page, or inside the glass's own host (a dialog's body), is nothing to the
+    // glass: the host is never in its picture, so it draws nothing.
     const onScroll = (e: Event) => {
       const box = e.target instanceof Element ? e.target : null
       if (!box) page.scrolled = true
       else if (box.contains(host)) page.stale = true
+      else if (host.contains(box)) return
       else {
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
