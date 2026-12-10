@@ -28,7 +28,7 @@ export { PRESS, saturate, sliderOptics, pressedLens } from './vendor/controls/gl
 export { default as GlassButton } from './components/GlassButton.svelte';
 export * from './components/glass-dropdown-menu';
 // surfaces
-export { default as GlassCard } from './components/GlassCard.svelte';
+export { default as GlassCard, CARD_OPTICS as GLASS_CARD_OPTICS } from './components/GlassCard.svelte';
 export * from './components/glass-menu';
 export * from './components/glass-popover';
 export * from './components/glass-dialog';

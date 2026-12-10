@@ -20,7 +20,7 @@ export { drawTrack, scaleOptics } from './vendor/controls/glass/draw';
 export { PRESS, saturate, sliderOptics, pressedLens, type GlassOptics as ControlOptics } from './vendor/controls/glass/physics';
 export { default as GlassButton, type GlassButtonProps, type GlassButtonSize } from './components/GlassButton.svelte';
 export * from './components/glass-dropdown-menu';
-export { default as GlassCard, type GlassCardProps } from './components/GlassCard.svelte';
+export { default as GlassCard, CARD_OPTICS as GLASS_CARD_OPTICS, type GlassCardProps } from './components/GlassCard.svelte';
 export * from './components/glass-menu';
 export * from './components/glass-popover';
 export * from './components/glass-dialog';

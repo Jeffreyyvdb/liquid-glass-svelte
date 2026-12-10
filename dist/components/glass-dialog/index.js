@@ -8,3 +8,5 @@ export { default as GlassDialogTitle } from './GlassDialogTitle.svelte';
 export { default as GlassDialogDescription } from './GlassDialogDescription.svelte';
 export { default as GlassDialogFooter } from './GlassDialogFooter.svelte';
 export { default as GlassDialogClose } from './GlassDialogClose.svelte';
+// The pane's optics over GlassCard's (GLASS_CARD_OPTICS), for an app that dresses its own dialog in the same glass.
+export { PANE as GLASS_PANE_OPTICS, PANE_DARK as GLASS_PANE_DARK_OPTICS } from './shared';

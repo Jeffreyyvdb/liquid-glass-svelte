@@ -7,3 +7,4 @@ export { default as GlassToastTitle, type GlassToastTitleProps } from './GlassTo
 export { default as GlassToastDescription, type GlassToastDescriptionProps } from './GlassToastDescription.svelte';
 export { default as GlassToastAction, type GlassToastActionProps } from './GlassToastAction.svelte';
 export { default as GlassToastClose, type GlassToastCloseProps } from './GlassToastClose.svelte';
+export { OPTICS as GLASS_TOAST_OPTICS, TINT as GLASS_TOAST_TINT, BLUR as GLASS_TOAST_BLUR, createFollow as createGlassFollow } from './glass-toast.svelte';
