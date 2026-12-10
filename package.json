@@ -37,7 +37,8 @@
 		"test": "vitest run --passWithNoTests",
 		"package": "svelte-kit sync && svelte-package && publint",
 		"check:dist": "bun run package && git diff --exit-code -- dist",
-		"vendor": "bash scripts/vendor.sh"
+		"vendor": "bash scripts/vendor.sh",
+		"probe": "node scripts/probe.mjs"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^8.0.1",
@@ -47,6 +48,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@ui-sdk/core": "0.1.0-beta.24",
 		"@ui-sdk/svelte": "0.1.0-beta.24",
+		"playwright-core": "1.65.1",
 		"publint": "^0.3.25",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
