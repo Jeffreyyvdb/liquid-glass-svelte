@@ -33,7 +33,8 @@
 // or with reduced motion the thumb is a plain white disc that follows the finger. COPY VERBATIM. MIT.
 
 import { drawAround, drawDom } from '../vendor/dom-snapshot'
-import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from '../vendor/engine'
+import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, type GlassView, type Rgb, type Spring } from '../vendor/engine'
+import { surfaceRgbOf } from '../core/surface-color'
 
 export type GlassSlideState = 'idle' | 'pending' | 'success'
 export type GlassSlideSize = 'sm' | 'md' | 'lg' | 'xl'
@@ -348,8 +349,7 @@ export function buildSlide(rootRef: Ref<HTMLDivElement | null>, canvasRef: Ref<H
         color = [c[0], c[1], c[2]]
         const f = engine.resolveColor(getComputedStyle(done).backgroundColor)
         fillColor = [f[0], f[1], f[2]]
-        const page = engine.resolveColor(surfaceColorOf(root.parentElement))
-        surface = [page[0], page[1], page[2]]
+        surface = surfaceRgbOf(engine, root.parentElement)
       }
     }
 

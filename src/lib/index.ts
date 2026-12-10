@@ -53,6 +53,7 @@ export {
 } from './core/glass-popup.svelte'
 export { default as GlassPopupSurface } from './core/GlassPopupSurface.svelte'
 export { default as GlassPopupAnchor } from './core/GlassPopupAnchor.svelte'
+export { glassPopupAnchor } from './core/glass-popup-anchor'
 export { default as GlassPopupText } from './core/GlassPopupText.svelte'
 export { glassQueue } from './core/glass-queue'
 

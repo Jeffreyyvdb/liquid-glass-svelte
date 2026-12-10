@@ -37,7 +37,8 @@ import { untrack } from 'svelte'
 import type { Attachment } from 'svelte/attachments'
 
 import { drawAround } from '../vendor/dom-snapshot'
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from '../vendor/engine'
+import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, type GlassView, type Rgb, type Spring } from '../vendor/engine'
+import { surfaceRgbOf } from './surface-color'
 import { ensureGlassStyles } from './glass-layer.svelte'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
@@ -454,8 +455,7 @@ function buildLens(
       if (b.width < 2 || b.height < 2) return null
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
       color = [c[0], c[1], c[2]]
-      const s = engine.resolveColor(surfaceColorOf(root.parentElement))
-      surface = [s[0], s[1], s[2]]
+      const s = (surface = surfaceRgbOf(engine, root.parentElement))
       const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
