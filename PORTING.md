@@ -65,11 +65,11 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | Upstream | Port | Status |
 |---|---|---|
 | `engine.ts`, `dom-snapshot.ts`, `glass-gather.ts`, `glass-sweep.ts`, `glass-wave-model.ts`, `glass-wave-renderer.ts`, `controls/glass/{draw,physics,refractionMap,runtime,tokens}.ts` | `vendor/` | verbatim |
-| `glass-layer.tsx` | `core/glass-layer.svelte.ts`, `core/GlassLayer.svelte`, `core/GlassSwap.svelte`, `core/GlassReveal.svelte` | todo |
-| `glass-popup.tsx` | `core/glass-popup.svelte.ts`, `core/GlassPopupSurface.svelte`, `core/GlassPopupAnchor.svelte`, `core/GlassPopupText.svelte` | todo |
-| `glass-lens.tsx` | `core/glass-lens.svelte.ts` | todo |
-| `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | todo |
-| `glass-button.tsx` | `components/GlassButton.svelte` | todo |
+| `glass-layer.tsx` | `core/glass-layer.svelte.ts` (`glass`, `bindGlass`, `lightGlass`, `followGlass`, `whenSettled`, `useGlassTempo`, `GLASS_CSS`), `core/GlassLayer.svelte`, `core/GlassStyles.svelte`, `core/GlassSwap.svelte`, `core/GlassReveal.svelte` | done (GlassReveal is not in the demo or the probe yet) |
+| `glass-popup.tsx` | `core/glass-popup.svelte.ts` (`createGlassPopup`, the context), `core/GlassPopupSurface.svelte`, `core/GlassPopupAnchor.svelte`, `core/GlassPopupText.svelte`, `core/glass-queue.ts` | done (`stretch` and `morph` probed; `grow` waits for GlassMenu) |
+| `glass-lens.tsx` | `core/glass-lens.svelte.ts` (`glassLens`, `bindGlassLens`) | done (the probe clicks an option; the drag waits for GlassTabs) |
+| `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | ported, not run: nothing uses them until the controls are ported |
+| `glass-button.tsx` | `components/GlassButton.svelte` | done |
 | `glass-action-button.tsx` | `components/GlassActionButton.svelte` | todo |
 | `glass-tabs.tsx` | `components/glass-tabs/` | todo |
 | `glass-badge.tsx` | `components/GlassBadge.svelte` | todo |
@@ -78,7 +78,7 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx`, `controls/Icon.tsx` | `controls/` | todo |
 | `glass-select.tsx` | `components/glass-select/` | todo |
 | `glass-button-group.tsx` | `components/glass-button-group/` | todo |
-| `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | todo |
+| `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done (the trigger's `render` inside a GlassButtonGroup waits for that port) |
 | `glass-popover.tsx` | `components/glass-popover/` | todo |
 | `glass-menu.tsx` | `components/glass-menu/` | todo |
 | `glass-search.tsx` | `components/GlassSearch.svelte` | todo |
@@ -88,4 +88,29 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `glass-toast.tsx` | `components/glass-toast/` | todo |
 | `glass-date-reel.tsx` | `components/GlassDateReel.svelte` | todo |
 | `glass-sweep.ts` | `vendor/glass-sweep.ts`, re-exported | verbatim |
-| `index.ts` | `index.ts` | todo |
+| `index.ts` | `index.ts` | follows the ports |
+
+## Checking a port against upstream
+
+The ports of `glass-layer.tsx`, `glass-lens.tsx` and `glass-popup.tsx` hold upstream's lines
+unchanged. This prints the upstream lines a port does not have, which should be React glue only:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/bilalgursen/liquid-glass/<commit>/src/components/liquid-glass/glass-popup.tsx \
+  | grep -vxFf src/lib/core/glass-popup.svelte.ts
+```
+
+## UI SDK: what the glass relies on
+
+Upstream targets `@ui-sdk/react@0.1.0-beta.13`. Checked in a browser against
+`@ui-sdk/svelte@0.1.0-beta.24` (`scripts/probe.mjs` keeps checking the first four):
+
+- Menu content carries `data-open` while open, and `data-closed` with `data-ending-style` while it closes.
+- It stays mounted while an animation runs on any element inside it, so the popup's
+  `data-glass-hold` child keeps it there until the glass is back in the control.
+- It carries `data-side`, `--anchor-height` and `--anchor-width`, and is the direct parent of what
+  it is given: no wrapper between it and the popup's canvas.
+- The trigger carries `aria-haspopup` and `aria-expanded`, and opens on `pointerdown`, which the
+  popup holds back until the press is let go.
+- A part forwards an attachment (`{@attach …}`) to its element, through `render` too.
+

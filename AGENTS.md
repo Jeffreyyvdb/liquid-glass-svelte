@@ -4,7 +4,10 @@ A Svelte 5 port of Liquid Glass UI (React) on UI SDK. Read [PORTING.md](PORTING.
 `src/lib`: it holds the port rules and the map of upstream files to ports.
 
 - Package manager: Bun. `bun run check` (svelte-check), `bun run test` (vitest), `bun run package`
-  (svelte-package + publint into `dist/`), `bun run dev` (demo page with every component).
+  (svelte-package + publint into `dist/`), `bun run dev` (demo page with every component),
+  `bun run probe` (builds the demo and checks in headless Chromium that the glass draws; needs a
+  Chromium, see `scripts/probe.mjs`).
+- A port is not done until it is on the demo page and `bun run probe` asserts on it.
 - `dist/` is committed, because consumers install from GitHub without a build step. Run
   `bun run package` after any change under `src/lib` and commit `dist/` with it. CI fails when they
   differ (`bun run check:dist`).

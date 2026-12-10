@@ -21,8 +21,15 @@ bun add @ui-sdk/core @ui-sdk/svelte   # peer dependencies, 0.1.0-beta.24 or newe
 It needs Svelte 5.33 or newer and Tailwind CSS v4. Let Tailwind see the classes the components use:
 
 ```css
+@import '@ui-sdk/core/layer.css';
+@import 'tailwindcss';
 @source "../node_modules/liquid-glass-svelte/dist";
+/* The components' dark styles follow `.dark` or `data-theme="dark"` on an ancestor. */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));
 ```
+
+The components add the little CSS they need to the page by themselves. For a page rendered on the
+server, put `<GlassStyles />` once in the root layout, so that CSS is in the HTML too.
 
 ## Use
 
@@ -31,8 +38,19 @@ It needs Svelte 5.33 or newer and Tailwind CSS v4. Let Tailwind see the classes 
   import { GlassButton } from 'liquid-glass-svelte';
 </script>
 
-<GlassButton>Get started</GlassButton>
+<GlassButton label="Get started" />
+<GlassButton material="tinted" class="bg-blue-600 text-white" label="Save" />
+
+<!-- The glass on your own element, a link here (upstream's `asChild`). -->
+<GlassButton label="Read the docs">
+  {#snippet render({ props, state, children })}
+    <a {...props} href="/docs">{@render children?.(state)}</a>
+  {/snippet}
+</GlassButton>
 ```
+
+A label given as `label` changes letter by letter when it changes. What you put between the tags
+is rendered as it is.
 
 To make an element of your own glass, attach it:
 
@@ -44,6 +62,16 @@ To make an element of your own glass, attach it:
 <a href="/start" class="relative rounded-full px-6 h-12" {@attach glass({ material: 'clear' })}>Get started</a>
 ```
 
+Hand `glass` a function and it follows the values it reads without building the glass again:
+`{@attach glass(() => ({ tint }))}`.
+
+## What is ported
+
+`GlassButton` and `GlassDropdownMenu` so far, with the building blocks under them: `glass`,
+`GlassLayer`, `GlassSwap`, `GlassReveal`, `glassLens`, and `createGlassPopup` with
+`GlassPopupAnchor`, `GlassPopupSurface` and `GlassPopupText`. [PORTING.md](PORTING.md) has the
+whole list.
+
 ## What is where
 
 - `src/lib/vendor/` is upstream's engine, verbatim, at the commit in `src/lib/vendor/COMMIT`.
@@ -51,6 +79,9 @@ To make an element of your own glass, attach it:
 - The rest of `src/lib` is the Svelte port. [PORTING.md](PORTING.md) lists each upstream file, its
   port and the rules the port follows.
 - `src/routes` is a demo page with every component. `bun run dev` serves it.
+- `bun run probe` builds the demo and drives headless Chromium over it: it fails unless the glass
+  really draws, a menu opens and closes, and the CSS look stays without WebGL2. Screenshots go to
+  `probe-out/`.
 
 ## License
 
