@@ -10,8 +10,13 @@ import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from '../../vendo
  * frame, so callers keep animation state in plain variables and simply return a new spec.
  * (Upstream takes the spec and returns `canvasRef`. Here the spec is a function, and `canvas` is
  * an attachment for the `<canvas>`. Call it in a component's script.)
+ *
+ * Upstream repaints after every React render. Svelte has no such render, and the `step` and `draw`
+ * of a spec read their state only when the renderer calls them, where nothing is tracked. So what
+ * they read goes in `repaintOn`: a function that reads it (a prop, the checked state, a colour),
+ * and a change to any of it repaints once. What `spec` reads itself (a size) is followed as well.
  */
-export function useGlassCanvas(spec: () => GlassViewSpec) {
+export function useGlassCanvas(spec: () => GlassViewSpec, repaintOn?: () => unknown) {
   let handle: GlassViewHandle | null = null
 
   const canvas: Attachment<HTMLCanvasElement> = (el) =>
@@ -33,9 +38,10 @@ export function useGlassCanvas(spec: () => GlassViewSpec) {
       }
     })
 
-  // Any change to what the spec reads (new props, theme, size) repaints once.
+  // Any change to what the spec or `repaintOn` reads (new props, theme, size) repaints once.
   $effect(() => {
     spec()
+    repaintOn?.()
     handle?.invalidate()
   })
 

@@ -139,7 +139,7 @@ async function withGlass(browser) {
   check(swapped, 'webgl2: a label that changes comes in letter by letter, an icon as one piece')
 
   await page.evaluate(() => (window.__own = document.querySelector('[data-probe=own] > canvas')))
-  await page.locator('input[type=range]').fill('0.2')
+  await page.locator('[data-probe=attachment] input[type=range]').fill('0.2')
   await page.waitForTimeout(300)
   check(await page.evaluate(() => window.__own === document.querySelector('[data-probe=own] > canvas') && document.querySelector('[data-probe=own]').hasAttribute('data-glass-ready')), 'webgl2: glass() follows a new tint without building the glass again')
   await page.uncheck('[data-probe=toggle]')

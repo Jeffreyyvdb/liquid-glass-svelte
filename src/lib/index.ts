@@ -68,3 +68,10 @@ export * from './components/glass-popover'
 export * from './components/glass-dialog'
 export { default as GlassPopupReset } from './core/GlassPopupReset.svelte'
 export { clearGlassPopupContext } from './core/glass-popup.svelte'
+
+// controls
+export { default as RangeSlider, type RangeSliderProps } from './controls/RangeSlider.svelte'
+export { default as Switch, type SwitchProps } from './controls/Switch.svelte'
+export { default as Checkbox, type CheckboxProps } from './controls/Checkbox.svelte'
+export { createGlassCap, type GlassCapOptions } from './controls/glass-cap.svelte'
+export { default as Icon, iconNames, iconShapes, type IconName, type IconProps } from './controls/Icon.svelte'

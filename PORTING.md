@@ -68,14 +68,14 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `glass-layer.tsx` | `core/glass-layer.svelte.ts` (`glass`, `bindGlass`, `lightGlass`, `followGlass`, `whenSettled`, `useGlassTempo`, `GLASS_CSS`), `core/GlassLayer.svelte`, `core/GlassStyles.svelte`, `core/GlassSwap.svelte`, `core/GlassReveal.svelte` | done (GlassReveal is not in the demo or the probe yet) |
 | `glass-popup.tsx` | `core/glass-popup.svelte.ts` (`createGlassPopup`, the context), `core/GlassPopupSurface.svelte`, `core/GlassPopupAnchor.svelte`, `core/GlassPopupText.svelte`, `core/glass-queue.ts` | done (`stretch` and `morph` probed; `grow` waits for GlassMenu) |
 | `glass-lens.tsx` | `core/glass-lens.svelte.ts` (`glassLens`, `bindGlassLens`) | done (the probe clicks an option; the drag waits for GlassTabs) |
-| `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | ported, not run: nothing uses them until the controls are ported |
+| `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | done (the controls ran them first: `useGlassCanvas` takes a second argument, `repaintOn`, because nothing wakes a control when a value its `step` or `draw` reads changes, as a React render does) |
 | `glass-button.tsx` | `components/GlassButton.svelte` | done |
 | `glass-action-button.tsx` | `components/GlassActionButton.svelte` | todo |
 | `glass-tabs.tsx` | `components/glass-tabs/` | todo |
 | `glass-badge.tsx` | `components/GlassBadge.svelte` | todo |
 | `glass-slide-to-confirm.tsx` | `components/GlassSlideToConfirm.svelte` | todo |
 | `glass-card.tsx` | `components/GlassCard.svelte` | done (a `div` the glass is attached to, so a part's `render` can hand it its props) |
-| `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx`, `controls/Icon.tsx` | `controls/` | todo |
+| `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx` (with its exported `useGlassCap`), `controls/Icon.tsx` | `controls/RangeSlider.svelte`, `controls/Switch.svelte`, `controls/Checkbox.svelte`, `controls/glass-cap.svelte.ts` (`createGlassCap`), `controls/Icon.svelte` | done (without WebGL2 they work and keep their place, but draw nothing: upstream has no CSS look for them either; the slider's drag is on its track, as upstream's, so `SliderControl` is not used) |
 | `glass-select.tsx` | `components/glass-select/` | todo |
 | `glass-button-group.tsx` | `components/glass-button-group/` | todo |
 | `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done (the trigger's `render` inside a GlassButtonGroup waits for that port) |
