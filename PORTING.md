@@ -74,16 +74,16 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `glass-tabs.tsx` | `components/glass-tabs/` | todo |
 | `glass-badge.tsx` | `components/GlassBadge.svelte` | todo |
 | `glass-slide-to-confirm.tsx` | `components/GlassSlideToConfirm.svelte` | todo |
-| `glass-card.tsx` | `components/GlassCard.svelte` | todo |
+| `glass-card.tsx` | `components/GlassCard.svelte` | done (a `div` the glass is attached to, so a part's `render` can hand it its props) |
 | `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx`, `controls/Icon.tsx` | `controls/` | todo |
 | `glass-select.tsx` | `components/glass-select/` | todo |
 | `glass-button-group.tsx` | `components/glass-button-group/` | todo |
 | `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done (the trigger's `render` inside a GlassButtonGroup waits for that port) |
-| `glass-popover.tsx` | `components/glass-popover/` | todo |
-| `glass-menu.tsx` | `components/glass-menu/` | todo |
+| `glass-popover.tsx` | `components/glass-popover/` | done |
+| `glass-menu.tsx` | `components/glass-menu/` | done (`grow` probed; the trigger's `render` inside a GlassButtonGroup waits for that port) |
 | `glass-search.tsx` | `components/GlassSearch.svelte` | todo |
 | `glass-input.tsx` | `components/GlassInput.svelte` | todo |
-| `glass-dialog.tsx` | `components/glass-dialog/` | todo |
+| `glass-dialog.tsx` | `components/glass-dialog/` | done (the dialog and the alert dialog; `GlassDialogFooter` counts its own elements) |
 | `glass-accordion.tsx` | `components/glass-accordion/` | todo |
 | `glass-toast.tsx` | `components/glass-toast/` | todo |
 | `glass-date-reel.tsx` | `components/GlassDateReel.svelte` | todo |
