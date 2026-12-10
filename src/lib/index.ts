@@ -60,3 +60,11 @@ export { useGlassCanvas } from './controls/glass/glass-canvas.svelte'
 
 export { default as GlassButton, type GlassButtonProps, type GlassButtonSize } from './components/GlassButton.svelte'
 export * from './components/glass-dropdown-menu'
+
+// fields
+export * from './components/glass-tabs'
+export * from './components/glass-select'
+export { default as GlassInput, INPUT_SHAKE, INPUT_ERROR, type GlassInputProps, type GlassInputSize } from './components/GlassInput.svelte'
+export { default as GlassInputError, type GlassInputErrorProps } from './components/GlassInputError.svelte'
+export { default as GlassSearch, SEARCH, SEARCH_QUICK, type GlassSearchProps, type GlassSearchLayer, type GlassSearchItem } from './components/GlassSearch.svelte'
+export { default as GlassDateReel, DATE_REEL, type GlassDateReelProps, type GlassDateReelMode } from './components/GlassDateReel.svelte'
