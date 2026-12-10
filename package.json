@@ -1,0 +1,69 @@
+{
+	"name": "liquid-glass-svelte",
+	"version": "0.0.1",
+	"keywords": [
+		"svelte",
+		"liquid-glass",
+		"webgl2",
+		"ui-sdk"
+	],
+	"files": [
+		"dist",
+		"!dist/**/*.test.*",
+		"!dist/**/*.spec.*"
+	],
+	"type": "module",
+	"types": "./dist/index.d.ts",
+	"svelte": "./dist/index.js",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"svelte": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"prepack": "bun run package",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test:unit": "vitest",
+		"test": "vitest run --passWithNoTests",
+		"package": "svelte-kit sync && svelte-package && publint",
+		"check:dist": "bun run package && git diff --exit-code -- dist",
+		"vendor": "bash scripts/vendor.sh"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-auto": "^8.0.1",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/package": "^3.0.2",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@tailwindcss/vite": "^4.3.5",
+		"@ui-sdk/core": "0.1.0-beta.24",
+		"@ui-sdk/svelte": "0.1.0-beta.24",
+		"publint": "^0.3.25",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8",
+		"vitest": "^5.1.0"
+	},
+	"peerDependencies": {
+		"svelte": ">=5.33.0",
+		"@ui-sdk/core": "^0.1.0-beta.24",
+		"@ui-sdk/svelte": "^0.1.0-beta.24"
+	},
+	"description": "Liquid Glass UI for Svelte 5: a port of bilalgursen/liquid-glass on UI SDK, with the WebGL2 engine kept verbatim.",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Jeffreyyvdb/liquid-glass-svelte.git"
+	}
+}
