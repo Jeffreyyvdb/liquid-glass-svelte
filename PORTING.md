@@ -70,14 +70,14 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `glass-lens.tsx` | `core/glass-lens.svelte.ts` (`glassLens`, `bindGlassLens`) | done (the probe clicks an option; the drag waits for GlassTabs) |
 | `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | ported, not run: nothing uses them until the controls are ported |
 | `glass-button.tsx` | `components/GlassButton.svelte` | done |
-| `glass-action-button.tsx` | `components/GlassActionButton.svelte` | todo |
+| `glass-action-button.tsx` | `components/GlassActionButton.svelte` | done |
 | `glass-tabs.tsx` | `components/glass-tabs/` | todo |
-| `glass-badge.tsx` | `components/GlassBadge.svelte` | todo |
-| `glass-slide-to-confirm.tsx` | `components/GlassSlideToConfirm.svelte` | todo |
+| `glass-badge.tsx` | `components/GlassBadge.svelte` | done |
+| `glass-slide-to-confirm.tsx` | `components/GlassSlideToConfirm.svelte` | done (its root never gets `data-glass-ready`: it draws only the thumb's lens, which `data-glass-moving` marks) |
 | `glass-card.tsx` | `components/GlassCard.svelte` | todo |
 | `controls/RangeSlider.tsx`, `controls/Switch.tsx`, `controls/Checkbox.tsx`, `controls/Icon.tsx` | `controls/` | todo |
 | `glass-select.tsx` | `components/glass-select/` | todo |
-| `glass-button-group.tsx` | `components/glass-button-group/` | todo |
+| `glass-button-group.tsx` | `components/glass-button-group/` | done (a group of groups says so with `groups`) |
 | `glass-dropdown-menu.tsx` | `components/glass-dropdown-menu/` | done (the trigger's `render` inside a GlassButtonGroup waits for that port) |
 | `glass-popover.tsx` | `components/glass-popover/` | todo |
 | `glass-menu.tsx` | `components/glass-menu/` | todo |

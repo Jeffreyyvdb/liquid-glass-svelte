@@ -60,3 +60,11 @@ export { useGlassCanvas } from './controls/glass/glass-canvas.svelte'
 
 export { default as GlassButton, type GlassButtonProps, type GlassButtonSize } from './components/GlassButton.svelte'
 export * from './components/glass-dropdown-menu'
+
+// buttons
+export { default as GlassBadge, type GlassBadgeProps } from './components/GlassBadge.svelte'
+export { default as GlassActionButton, type GlassActionButtonProps } from './components/GlassActionButton.svelte'
+export type { GlassActionState, GlassActionSweep } from './components/glass-action-button'
+export * from './components/glass-button-group'
+export { default as GlassSlideToConfirm, type GlassSlideToConfirmProps } from './components/GlassSlideToConfirm.svelte'
+export type { GlassSlideSize, GlassSlideState } from './components/glass-slide-to-confirm'
