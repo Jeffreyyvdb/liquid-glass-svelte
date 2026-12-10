@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { Component } from 'svelte';
 	import {
 		GlassButton,
@@ -24,10 +25,13 @@
 	let view = $state('Week');
 	let chosen = $state('nothing yet');
 
-	// Each component group's demo is its own file, so ports can land side by side.
+	// Each component group's demo is its own file, so ports can land side by side. `?only=<group>`
+	// shows one group alone (`core` for the sections above), which is how the probe visits them:
+	// glass drawn in software slows down with every surface on the page.
 	const sections = Object.entries(import.meta.glob<{ default: Component }>('./demos/*.svelte', { eager: true }))
 		.sort(([a], [b]) => a.localeCompare(b))
-		.map(([, mod]) => mod.default);
+		.map(([path, mod]) => ({ name: path.replace(/^.*\/(\d+-)?|\.svelte$/g, ''), Section: mod.default }));
+	const only = $derived(page.url.searchParams.get('only'));
 </script>
 
 {#snippet arrow()}
@@ -57,6 +61,7 @@
 			<p class="mt-1 text-sm text-neutral-700">Every surface below is drawn by one WebGL2 engine. Without WebGL2 each keeps its CSS look.</p>
 		</header>
 
+		{#if !only || only === 'core'}
 		<section data-probe="buttons" class="flex flex-col gap-6">
 			<h2 class="text-lg font-semibold">GlassButton</h2>
 			{#each materials as material (material)}
@@ -154,7 +159,8 @@
 				{/each}
 			</div>
 		</section>
-		{#each sections as Section, i (i)}
+		{/if}
+		{#each sections.filter((s) => !only || s.name === only) as { name, Section } (name)}
 			<Section />
 		{/each}
 	</div>

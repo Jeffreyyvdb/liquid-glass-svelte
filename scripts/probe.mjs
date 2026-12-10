@@ -28,7 +28,8 @@ const check = (ok, name, detail = '') => {
   if (!ok) failed++
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
 }
-const until = async (page, fn, arg, timeout = 10_000) =>
+// A ceiling, not a delay: on a loaded machine software WebGL draws a frame or two a second.
+const until = async (page, fn, arg, timeout = 60_000) =>
   page
     .waitForFunction(fn, arg, { timeout })
     .then(() => true)
@@ -98,17 +99,29 @@ async function everyHostReady(page) {
 }
 
 // Each component group's own scenarios: scripts/probe/<group>.mjs, exporting any of withGlass,
-// withoutGlass and reducedMotion. Each gets the same page as the core scenarios, after them.
+// withoutGlass and reducedMotion. Each gets the same page as the core scenarios, after them, moved
+// to `?only=<group>`: the demo with that group's section alone, so no check waits on another
+// group's glass (software WebGL draws every visible surface each frame).
 const probeDir = join(root, 'scripts/probe')
 const groups = existsSync(probeDir)
-  ? await Promise.all(readdirSync(probeDir).filter((f) => f.endsWith('.mjs')).sort().map((f) => import(pathToFileURL(join(probeDir, f)).href)))
+  ? await Promise.all(readdirSync(probeDir).filter((f) => f.endsWith('.mjs')).sort().map(async (f) => ({ name: f.replace(/\.mjs$/, ''), mod: await import(pathToFileURL(join(probeDir, f)).href) })))
   : []
 const runGroups = async (phase, page, label) => {
-  for (const group of groups) await group[phase]?.({ page, check, until, out, label })
+  for (const { name, mod } of groups) {
+    if (!mod[phase]) continue
+    await goto(page, `${url}?only=${name}`)
+    await mod[phase]({ page, check, until, out, label })
+  }
+}
+
+/** Load a demo page and wait for it to hydrate (the layout marks <html>), not just for the network. */
+async function goto(page, address) {
+  await page.goto(address, { waitUntil: 'networkidle' })
+  await page.waitForFunction(() => document.documentElement.hasAttribute('data-hydrated'), null, { timeout: 60_000 })
 }
 
 async function open(page, errors, label) {
-  await page.goto(url, { waitUntil: 'networkidle' })
+  await goto(page, `${url}?only=core`)
   check(errors.length === 0, `${label}: the demo loads without an error`, errors.join(' | ').slice(0, 300))
 }
 
