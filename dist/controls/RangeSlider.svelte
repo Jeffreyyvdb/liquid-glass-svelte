@@ -191,6 +191,7 @@
 		if (e.button !== 0 || drag) return;
 		e.currentTarget.setPointerCapture(e.pointerId);
 		sim.pressed = true;
+		const before = current.current;
 		const x = localX(e);
 		const { lens, x: gx } = glassCenter();
 		let start = fraction;
@@ -199,7 +200,7 @@
 			start = x / areaW;
 			setFraction(start);
 		}
-		drag = { id: e.pointerId, startX: x, startFraction: start, before: current.current, moved: false };
+		drag = { id: e.pointerId, startX: x, startFraction: start, before, moved: false };
 		e.preventDefault();
 	};
 	const onPointerMove = (e: TrackPointerEvent) => {

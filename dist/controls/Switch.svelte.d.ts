@@ -12,6 +12,9 @@ export type SwitchProps = {
     disabled?: boolean;
     /** Submits with the form around it under this name while on. */
     name?: string;
+    /** Names the control when it has no visible `label`. */
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
     /** Pressed lens size relative to the resting knob. */
     lensScale?: number;
     refraction?: number;

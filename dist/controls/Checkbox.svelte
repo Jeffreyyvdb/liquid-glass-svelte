@@ -26,6 +26,9 @@
 		disabled?: boolean;
 		/** Submits with the form around it under this name while checked. */
 		name?: string;
+		/** Names the control when it has no visible `label`. */
+		'aria-label'?: string;
+		'aria-labelledby'?: string;
 		/** Lens swell while pressed. */
 		swell?: number;
 	};
@@ -50,6 +53,8 @@
 		size = 'md',
 		disabled = false,
 		name,
+		'aria-label': ariaLabel,
+		'aria-labelledby': ariaLabelledby,
 		swell = 1.18
 	}: CheckboxProps = $props();
 
@@ -100,6 +105,8 @@
 <div data-theme={theme} class="inline-flex items-start gap-3">
 	<CheckboxControl
 		{id}
+		aria-label={ariaLabel}
+		aria-labelledby={ariaLabelledby}
 		checked={on.current}
 		onCheckedChange={(next) => on.set(next === true)}
 		{disabled}

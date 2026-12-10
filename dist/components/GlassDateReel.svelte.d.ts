@@ -8,7 +8,7 @@ export type GlassDateReelProps = {
     mode?: GlassDateReelMode;
     /** The value, as UI SDK's Date Input takes it: `"2026-12-10T09:00"`, `"2026-12-10"` or `"09:00"`. Bind it to control the picker. */
     value?: string | null;
-    /** The value it starts with when uncontrolled. Left out, the reels start at now. */
+    /** The value it starts with when uncontrolled. Left out, the reels start at now, read on the server and again in the browser (as upstream does), so a server-rendered page whose clocks may differ should pass one. */
     defaultValue?: string | null;
     /** Runs once a reel has come to rest on a new entry, and on every change from the keyboard. */
     onValueChange?: DateInputProps['onValueChange'];

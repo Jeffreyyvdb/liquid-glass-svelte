@@ -7,6 +7,7 @@
 <script lang="ts" module>
 	import { DialogBackdrop, DialogContent } from '@ui-sdk/svelte/dialog';
 	import type { ComponentProps } from 'svelte';
+	import type { Without } from '../../core/without';
 	import type { GlassCardProps } from '../GlassCard.svelte';
 
 	export type GlassDialogContentProps = {
@@ -18,7 +19,8 @@
 		/** The pane's glass: how much the page is frosted, in px like CSS `blur()` (default 10.25). */
 		blur?: number;
 	} & Pick<GlassCardProps, 'optics'> &
-		ComponentProps<typeof DialogContent>;
+		// The pane is the glass card, so the element it renders is not yours to choose.
+		Without<ComponentProps<typeof DialogContent>, 'render'>;
 </script>
 
 <script lang="ts">

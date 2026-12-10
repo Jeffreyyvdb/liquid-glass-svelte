@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-	const { class: className = '', ...rest }: GlassDialogIconProps = $props();
+	const { class: className = '', children, ...rest }: GlassDialogIconProps = $props();
 </script>
 
-<div aria-hidden="true" class="-mb-1 flex size-12 shrink-0 items-center justify-center rounded-full bg-current/8 [&_svg]:size-6 [&_svg]:shrink-0 {className}" {...rest}></div>
+<div aria-hidden="true" class="-mb-1 flex size-12 shrink-0 items-center justify-center rounded-full bg-current/8 [&_svg]:size-6 [&_svg]:shrink-0 {className}" {...rest}>{@render children?.()}</div>

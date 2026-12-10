@@ -12,6 +12,9 @@ export type CheckboxProps = {
     disabled?: boolean;
     /** Submits with the form around it under this name while checked. */
     name?: string;
+    /** Names the control when it has no visible `label`. */
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
     /** Lens swell while pressed. */
     swell?: number;
 };

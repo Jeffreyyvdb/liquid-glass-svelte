@@ -28,6 +28,9 @@
 		disabled?: boolean;
 		/** Submits with the form around it under this name while on. */
 		name?: string;
+		/** Names the control when it has no visible `label`. */
+		'aria-label'?: string;
+		'aria-labelledby'?: string;
 		/** Pressed lens size relative to the resting knob. */
 		lensScale?: number;
 		refraction?: number;
@@ -63,6 +66,8 @@
 		labelSide = 'right',
 		disabled = false,
 		name,
+		'aria-label': ariaLabel,
+		'aria-labelledby': ariaLabelledby,
 		lensScale = 1.55,
 		refraction = 26,
 		knobBounce = 0.3
@@ -186,6 +191,8 @@
 {#snippet control()}
 	<SwitchControl
 		{id}
+		aria-label={ariaLabel}
+		aria-labelledby={ariaLabelledby}
 		checked={on.current}
 		onCheckedChange={(next, details) => {
 			// Pointer presses toggle on pointerup; keyboard and label clicks only arrive here.
