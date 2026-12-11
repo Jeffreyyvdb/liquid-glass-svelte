@@ -64,6 +64,7 @@ import { getContext, setContext, untrack } from 'svelte'
 
 import { drawAround, drawDom } from '../vendor/dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from '../vendor/engine'
+import { watchBehind } from './page-behind'
 import { surfaceRgbOf } from './surface-color'
 import { whenSettled, type GlassOptics } from './glass-layer.svelte'
 
@@ -1431,8 +1432,28 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       e.wake()
     }
     addEventListener('scroll', onScroll, { passive: true, capture: true })
+    // The page behind changed while the glass stayed where it is (page-behind.ts).
+    let behind = 0
+    const unwatch = watchBehind({
+      boxes: () => [triggerView, panelView].flatMap((v) => (v?.visible ? [v.canvas.getBoundingClientRect()] : [])),
+      own: (node) => el.contains(node) || !!content?.contains(node),
+      changed: () => {
+        clearTimeout(behind)
+        whenSettled(
+          (timer) => (behind = timer),
+          () => {
+            for (const p of [...pages, panelPage]) if (p) p.stale = true
+            if (triggerView) triggerView.repaint = true
+            if (panelView) panelView.repaint = true
+            e.wake()
+          },
+        )
+      },
+    })
     e.add(view)
     return () => {
+      clearTimeout(behind)
+      unwatch()
       removeEventListener('keydown', onKey, { capture: true })
       removeEventListener('pointerdown', onPointer, { capture: true })
       el.removeEventListener('pointerdown', onGate, { capture: true })

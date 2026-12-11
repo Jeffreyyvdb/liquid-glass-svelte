@@ -65,6 +65,13 @@ To make an element of your own glass, attach it:
 Hand `glass` a function and it follows the values it reads without building the glass again:
 `{@attach glass(() => ({ tint }))}`.
 
+## The page behind the glass
+
+Clear glass refracts a picture of the page. It takes a new one when the glass moves, when it is
+drawn again, and when the part of the page it lies over changes: another route comes in under a tab
+bar, a list loads, a row goes. Changes are gathered until the page has been still for a moment, and
+not while it scrolls. Mark what should never be in the picture, or wake it, `data-glass-skip`.
+
 ## Glass on components you already have
 
 The adapters put the kit's glass on controls, overlays, menus and fields an app already has:
@@ -78,6 +85,10 @@ ARIA and form values stay yours, and without WebGL2 the element keeps its own lo
 - `provideGlassMenu`, `glassMenuAnchor`, `glassMenuContent` and `glassSubMenu` draw a bits-ui
   DropdownMenu as GlassPopup glass, grown out of its trigger.
 - `glassField` draws a text field as GlassInput's glass while it is near the viewport.
+- `glassSlider(read, { playback: true })` is a seek bar: the thumb stands at the position it is given,
+  so a playing song draws one frame per tick and nothing between.
+- `data-glass-keep-shadow` on a glass host keeps the host's own CSS `box-shadow` (pair it with
+  `optics: { shadow: 0 }`, so the glass casts none of its own).
 - `keepFocusRing` gives a glass host back its Tailwind `ring-*` focus ring, which the glass's
   `box-shadow: none` would otherwise drop.
 

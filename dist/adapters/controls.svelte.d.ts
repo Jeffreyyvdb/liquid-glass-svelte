@@ -16,8 +16,15 @@ export declare function glassSwitch(read: () => GlassSwitchState): Attachment<HT
  * and glass thumb, fitted to the element's box (the resting thumb is as tall as the element). The
  * element keeps its pointer handling and keys; `fraction` is where it stands, 0 to 1, and a press
  * on the element opens the thumb into the lens until it is let go.
+ *
+ * `playback`: the value moves by itself (a song's position). The thumb then stands where the value
+ * is unless it is held, with no spring between the two: the next tick would come before a spring
+ * had settled, and the renderer would draw every frame of a song for a thumb that moves a pixel a
+ * second. Let go of, or sought elsewhere, it is there at once.
  */
-export declare function glassSlider(fraction: () => number): Attachment<HTMLElement>;
+export declare function glassSlider(fraction: () => number, { playback }?: {
+    playback?: boolean;
+}): Attachment<HTMLElement>;
 /**
  * On a read-only progress bar's track: the bar drawn beneath a still tube of clear glass, filled in
  * the host's `--glass-fill` (else `--primary`) up to `fraction`. The host keeps its own track and
