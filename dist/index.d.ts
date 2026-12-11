@@ -47,3 +47,8 @@ export { default as GlassInput, INPUT_SHAKE, INPUT_ERROR, type GlassInputProps, 
 export { default as GlassInputError, type GlassInputErrorProps } from './components/GlassInputError.svelte';
 export { default as GlassSearch, SEARCH, SEARCH_QUICK, type GlassSearchProps, type GlassSearchLayer, type GlassSearchItem } from './components/GlassSearch.svelte';
 export { default as GlassDateReel, DATE_REEL, type GlassDateReelProps, type GlassDateReelMode } from './components/GlassDateReel.svelte';
+export { glassSwitch, glassSlider, glassTrack, glassSegments, glassPressed, glassControlsReady, type GlassSwitchState } from './adapters/controls.svelte';
+export { glassPane, glassSheet, glassToastList, glassSkip, GLASS_PANE, GLASS_TOAST, SONNER_TOAST } from './adapters/overlays.svelte';
+export { provideGlassMenu, useGlassMenu, glassMenuAnchor, glassMenuContent, glassSubMenu, supportsWebGL2, type GlassMenuAdapter, type GlassMenuAdapterOptions } from './adapters/menu.svelte';
+export { glassField, GLASS_FIELD, GLASS_FIELD_CSS } from './adapters/field.svelte';
+export { keepFocusRing, GLASS_FOCUS_RING_CSS } from './adapters/focus-ring';

@@ -58,3 +58,10 @@ export { default as GlassInput, INPUT_SHAKE, INPUT_ERROR } from './components/Gl
 export { default as GlassInputError } from './components/GlassInputError.svelte';
 export { default as GlassSearch, SEARCH, SEARCH_QUICK } from './components/GlassSearch.svelte';
 export { default as GlassDateReel, DATE_REEL } from './components/GlassDateReel.svelte';
+// adapters: the glass on controls, overlays, menus and fields you already have (your own markup,
+// a bits-ui or shadcn-svelte component), as attachments.
+export { glassSwitch, glassSlider, glassTrack, glassSegments, glassPressed, glassControlsReady } from './adapters/controls.svelte';
+export { glassPane, glassSheet, glassToastList, glassSkip, GLASS_PANE, GLASS_TOAST, SONNER_TOAST } from './adapters/overlays.svelte';
+export { provideGlassMenu, useGlassMenu, glassMenuAnchor, glassMenuContent, glassSubMenu, supportsWebGL2 } from './adapters/menu.svelte';
+export { glassField, GLASS_FIELD, GLASS_FIELD_CSS } from './adapters/field.svelte';
+export { keepFocusRing, GLASS_FOCUS_RING_CSS } from './adapters/focus-ring';
