@@ -1484,9 +1484,10 @@ function createMorph(matchWidth, opening, from) {
         let behind = 0;
         const unwatch = watchBehind({
             boxes: () => [triggerView, panelView].flatMap((v) => (v?.visible ? [v.canvas.getBoundingClientRect()] : [])),
-            own: (node) => el.contains(node) || !!content?.contains(node),
+            hosts: () => (content ? [el, content] : [el]),
             changed: () => {
-                clearTimeout(behind);
+                if (behind)
+                    return;
                 whenSettled((timer) => (behind = timer), () => {
                     for (const p of [...pages, panelPage])
                         if (p)
