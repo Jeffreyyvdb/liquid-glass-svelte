@@ -67,7 +67,7 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `engine.ts`, `dom-snapshot.ts`, `glass-gather.ts`, `glass-sweep.ts`, `glass-wave-model.ts`, `glass-wave-renderer.ts`, `controls/glass/{draw,physics,refractionMap,runtime,tokens}.ts` | `vendor/` | verbatim |
 | `glass-layer.tsx` | `core/glass-layer.svelte.ts` (`glass`, `bindGlass`, `lightGlass`, `followGlass`, `whenSettled`, `useGlassTempo`, `GLASS_CSS`), `core/GlassLayer.svelte`, `core/GlassStyles.svelte`, `core/GlassSwap.svelte`, `core/GlassReveal.svelte` | done (GlassReveal is not in the demo or the probe yet) |
 | `glass-popup.tsx` | `core/glass-popup.svelte.ts` (`createGlassPopup`, the context), `core/GlassPopupSurface.svelte`, `core/GlassPopupAnchor.svelte`, `core/GlassPopupText.svelte`, `core/glass-queue.ts` | done (`stretch` and `morph` probed; `grow` waits for GlassMenu) |
-| `glass-lens.tsx` | `core/glass-lens.svelte.ts` (`glassLens`, `bindGlassLens`) | done (the probe clicks an option; the drag waits for GlassTabs) |
+| `glass-lens.tsx` | `core/glass-lens.svelte.ts` (`glassLens`, `bindGlassLens`) | done (the probe clicks an option; the drag waits for GlassTabs). One change: a see-through highlight's colour is read over the track, where upstream reads it opaque |
 | `controls/shared.ts`, `controls/glass/useGlassCanvas.ts` | `controls/shared.svelte.ts`, `controls/glass/glass-canvas.svelte.ts` | done (the controls ran them first: `useGlassCanvas` takes a second argument, `repaintOn`, because nothing wakes a control when a value its `step` or `draw` reads changes, as a React render does) |
 | `glass-button.tsx` | `components/GlassButton.svelte` | done |
 | `glass-action-button.tsx` | `components/GlassActionButton.svelte` | done |
@@ -89,6 +89,7 @@ Upstream: `bilalgursen/liquid-glass`, `src/components/liquid-glass/`, at the com
 | `glass-date-reel.tsx` | `components/GlassDateReel.svelte`, `components/glass-date-reel/` (`reels.ts` holds upstream's model and loop, copied) | done (the page's language is read once mounted, so a server render and the first client render are English) |
 | `glass-sweep.ts` | `vendor/glass-sweep.ts`, re-exported (`sweepPage` and its types again under `// overlays`) | verbatim (upstream's docs show plain calls, so there is no Svelte helper; the demo runs `sweepPage` with `flushSync` from `svelte`) |
 | `index.ts` | `index.ts` | follows the ports |
+| (none: not upstream) | `adapters/` (`glassSwitch`, `glassSlider`, `glassTrack`, `glassSegments`, `glassPressed`, `glassPane`, `glassSheet`, `glassToastList`, `glassSkip`, `provideGlassMenu` and its attachments, `supportsWebGL2`, `glassField`, `keepFocusRing`) | the kit's glass on an app's own controls, from an app that wore it (demo `60-adapters`, probe `adapters.mjs`) |
 
 ## Checking a port against upstream
 

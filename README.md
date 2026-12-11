@@ -65,6 +65,30 @@ To make an element of your own glass, attach it:
 Hand `glass` a function and it follows the values it reads without building the glass again:
 `{@attach glass(() => ({ tint }))}`.
 
+## Glass on components you already have
+
+The adapters put the kit's glass on controls, overlays, menus and fields an app already has:
+plain elements, bits-ui or shadcn-svelte components. Each is an attachment, so the markup, keys,
+ARIA and form values stay yours, and without WebGL2 the element keeps its own look.
+
+- `glassSwitch`, `glassSlider`, `glassTrack`, `glassSegments` and `glassPressed` draw the kit's
+  Switch, RangeSlider, a progress tube, GlassTabs' lens and a pressed toggle on your own controls.
+- `glassPane`, `glassSheet` and `glassToastList` draw GlassDialog's pane on a dialog's content, a
+  bottom sheet that follows its drag, and glass toasts in a toast list (Sonner's by default).
+- `provideGlassMenu`, `glassMenuAnchor`, `glassMenuContent` and `glassSubMenu` draw a bits-ui
+  DropdownMenu as GlassPopup glass, grown out of its trigger.
+- `glassField` draws a text field as GlassInput's glass while it is near the viewport.
+- `keepFocusRing` gives a glass host back its Tailwind `ring-*` focus ring, which the glass's
+  `box-shadow: none` would otherwise drop.
+
+```svelte
+<button role="switch" aria-checked={on} onclick={() => (on = !on)} {@attach glassSwitch(() => ({ checked: on, disabled: false }))}>
+  <span class="knob"></span>
+</button>
+```
+
+`src/routes/demos/60-adapters.svelte` shows each one.
+
 ## What is ported
 
 Every upstream component:

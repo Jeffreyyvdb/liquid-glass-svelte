@@ -453,11 +453,13 @@ function buildLens(
       const a = root.getBoundingClientRect()
       const b = el.getBoundingClientRect()
       if (b.width < 2 || b.height < 2) return null
-      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
-      color = [c[0], c[1], c[2]]
       const s = (surface = surfaceRgbOf(engine, root.parentElement))
       const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
+      // A see-through highlight (white at 10% on a dark track) is the colour it shows over the track,
+      // not its own: read opaque, it settles a near-white lens where the eye sees a faint grey one.
+      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
+      color = [lerp(track[0], c[0], c[3]), lerp(track[1], c[1], c[3]), lerp(track[2], c[2], c[3])]
       const st = getComputedStyle(el)
       if (!active) selectedColor = st.color
       // The corners the highlight shows: its own, or its option's when the option clips it.
