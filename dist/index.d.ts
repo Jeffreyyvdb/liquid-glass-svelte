@@ -24,6 +24,7 @@ export { default as GlassCard, CARD_OPTICS as GLASS_CARD_OPTICS, type GlassCardP
 export * from './components/glass-menu';
 export * from './components/glass-popover';
 export * from './components/glass-dialog';
+export * from './components/glass-carousel';
 export { default as GlassPopupReset } from './core/GlassPopupReset.svelte';
 export { clearGlassPopupContext } from './core/glass-popup.svelte';
 export { default as RangeSlider, type RangeSliderProps } from './controls/RangeSlider.svelte';
