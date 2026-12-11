@@ -331,12 +331,17 @@ const SLIDER = {
  * and glass thumb, fitted to the element's box (the resting thumb is as tall as the element). The
  * element keeps its pointer handling and keys; `fraction` is where it stands, 0 to 1, and a press
  * on the element opens the thumb into the lens until it is let go.
+ *
+ * `playback`: the value moves by itself (a song's position). The thumb then stands where the value
+ * is unless it is held, with no spring between the two: the next tick would come before a spring
+ * had settled, and the renderer would draw every frame of a song for a thumb that moves a pixel a
+ * second. Let go of, or sought elsewhere, it is there at once.
  */
-export function glassSlider(fraction: () => number): Attachment<HTMLElement> {
-  return (root) => control(root, 'data-glass-slider', (box, ready) => sliderView(root, fraction, box, ready) )
+export function glassSlider(fraction: () => number, { playback = false }: { playback?: boolean } = {}): Attachment<HTMLElement> {
+  return (root) => control(root, 'data-glass-slider', (box, ready) => sliderView(root, fraction, box, ready, playback))
 }
 
-function sliderView(root: HTMLElement, fraction: () => number, box: () => Box, ready: () => void) {
+function sliderView(root: HTMLElement, fraction: () => number, box: () => Box, ready: () => void, playback: boolean) {
   const { track, lens: held, rest, margin } = SLIDER
   const geometry = $derived.by(() => {
     const { w, h } = box()
@@ -379,9 +384,9 @@ function sliderView(root: HTMLElement, fraction: () => number, box: () => Box, r
             sim.stretch = 0
             return false
           }
-          // Playback nudges the seek bar ten times a second by a fraction of a pixel: it steps
-          // there, so a playing song does not keep the renderer drawing every frame.
-          if (
+          // A step too small to see as movement is taken at once, without the spring.
+          if (playback && !sim.pressed) sim.value = { x: target, v: 0 }
+          else if (
             !sim.pressed &&
             sim.value.v === 0 &&
             Math.abs(target - sim.value.x) * length * unit < 2

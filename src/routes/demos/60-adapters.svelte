@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
-	import { glassField, glassPane, glassSegments, glassSlider, glassSwitch, glassToastList, glassTrack, keepFocusRing } from '#lib';
+	import { glass, glassField, glassPane, glassSegments, glassSlider, glassSwitch, glassToastList, glassTrack, keepFocusRing } from '#lib';
 	import AdapterMenu from '../demo-parts/AdapterMenu.svelte';
 
 	let checked = $state(false);
@@ -10,6 +10,8 @@
 	let open = $state(false);
 	let toasts = $state<number[]>([1]);
 	let picked = $state('nothing yet');
+	let behind = $state<'red' | 'blue'>('red');
+	let position = $state(0.2);
 
 	const keys = (event: KeyboardEvent) => {
 		const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 5 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -5 : 0;
@@ -113,6 +115,20 @@
 					<li data-sonner-toast="" data-visible="true" class="relative w-72 rounded-2xl bg-white p-3 text-sm shadow">Toast {n}</li>
 				{/each}
 			</ol>
+		</div>
+
+		<div class="flex flex-col gap-2">
+			<button data-probe="adapter-behind-go" type="button" class="w-fit rounded-full bg-neutral-900 px-4 py-2 text-sm text-white" onclick={() => (behind = behind === 'red' ? 'blue' : 'red')}>Go to the other page</button>
+			<div class="relative h-40 w-72 overflow-hidden rounded-2xl">
+				{#if behind === 'red'}<div class="h-full bg-red-500"></div>{:else}<div class="h-full bg-blue-500"></div>{/if}
+				<div data-probe="adapter-behind" class="absolute inset-x-4 bottom-4 h-12 rounded-full" {@attach glass({ material: 'clear', tint: 0.1, swell: false, pull: false })}></div>
+			</div>
+		</div>
+
+		<div class="flex flex-col gap-4">
+			<input data-probe="adapter-playback-input" type="range" min="0" max="1" step="0.001" bind:value={position} aria-label="Position" />
+			<div data-probe="adapter-playback" class="relative h-4 w-72 text-neutral-900" {@attach glassSlider(() => position, { playback: true })}></div>
+			<div data-probe="adapter-keep-shadow" data-glass-keep-shadow class="h-12 w-72 rounded-2xl bg-white shadow-md" {@attach glass({ material: 'clear', swell: false, pull: false, optics: { shadow: 0 } })}></div>
 		</div>
 	</div>
 </section>

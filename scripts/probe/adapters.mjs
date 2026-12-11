@@ -86,6 +86,57 @@ export async function withGlass(context) {
   await page.keyboard.press('Meta+Period')
   check(await until(page, () => !document.querySelector('[data-probe=adapter-dialog]'), undefined, 15_000), `${label}: Command-Period cancels the dialog`)
 
+  // The page behind glass that stays where it is: the glass shows the page that is there now.
+  await show(page, at('adapter-behind'))
+  await ready(page, until, at('adapter-behind'), 20_000)
+  const tint = () => page.evaluate(() => {
+    const canvas = document.querySelector('[data-probe=adapter-behind] > canvas')
+    const [r, , b] = canvas.getContext('2d').getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data
+    return { r, b }
+  })
+  const shows = (color) => until(page, (want) => {
+    const canvas = document.querySelector('[data-probe=adapter-behind] > canvas')
+    const [r, , b] = canvas.getContext('2d').getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data
+    return want === 'red' ? r > b + 60 : b > r + 60
+  }, color, 15_000)
+  check(await shows('red'), `${label}: still glass refracts the page behind it`, JSON.stringify(await tint()))
+  await page.waitForTimeout(1500)
+  await page.evaluate(() => document.querySelector('[data-probe=adapter-behind-go]').click())
+  check(await shows('blue'), `${label}: still glass follows when another page comes in behind it`, JSON.stringify(await tint()))
+
+  await show(page, at('adapter-playback'))
+  await until(page, () => !!document.querySelector('[data-probe=adapter-playback] canvas'), undefined, 20_000)
+  await page.waitForTimeout(1500)
+  const draws = await page.evaluate(async () => {
+    const own = document.querySelector('[data-probe=adapter-playback] canvas')
+    const input = document.querySelector('[data-probe=adapter-playback-input]')
+    const proto = CanvasRenderingContext2D.prototype
+    const draw = proto.drawImage
+    const frames = new Set()
+    let frame = 0
+    let on = true
+    const count = () => { frame++; if (on) requestAnimationFrame(count) }
+    requestAnimationFrame(count)
+    proto.drawImage = function (...args) { if (this.canvas === own) frames.add(frame); return draw.apply(this, args) }
+    const set = (v) => { input.value = String(v); input.dispatchEvent(new Event('input', { bubbles: true })) }
+    const rest = (ms) => new Promise((done) => setTimeout(done, ms))
+    set(0.7)
+    for (let i = 1; i <= 5; i++) { await rest(300); set(0.7 + i * 0.01) }
+    await rest(600)
+    const moving = frames.size
+    frames.clear()
+    await rest(600)
+    proto.drawImage = draw
+    on = false
+    return { moving, still: frames.size }
+  })
+  check(draws.moving > 0 && draws.moving <= 7 && draws.still === 0, `${label}: a playing slider is drawn once per position, and not between`, JSON.stringify(draws))
+
+  await show(page, at('adapter-keep-shadow'))
+  await ready(page, until, at('adapter-keep-shadow'), 20_000)
+  const kept = await page.evaluate(() => getComputedStyle(document.querySelector('[data-probe=adapter-keep-shadow]')).boxShadow)
+  check(kept !== 'none' && /rgba\(0, 0, 0, 0\.1|\/ 0\.1/.test(kept), `${label}: a host marked data-glass-keep-shadow keeps its own shadow`, kept.slice(-90))
+
   await show(page, at('adapter-segments-dark'))
   await until(page, () => !!document.querySelector('[data-probe=adapter-segments-dark] canvas'), undefined, 20_000)
   await page.waitForTimeout(1500)

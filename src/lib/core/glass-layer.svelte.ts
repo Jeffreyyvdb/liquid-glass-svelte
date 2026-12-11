@@ -71,6 +71,7 @@ import {
   type Rgb,
   type Spring,
 } from '../vendor/engine'
+import { watchBehind } from './page-behind'
 import { surfaceRgbOf } from './surface-color'
 
 export type GlassMaterial = 'clear' | 'tinted'
@@ -299,7 +300,9 @@ ${TEMPO_CSS}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
-[data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* (A host that casts its own shadow in CSS, where the glass casts none, keeps it when it is marked data-glass-keep-shadow.) */
+[data-glass-host][data-glass-ready]:where(:not([data-glass-keep-shadow])){box-shadow:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
 /* Swapped labels and icons rise from a soft blur; a check draws itself in. */
@@ -1137,11 +1140,34 @@ function buildGlass(
       engine.wake()
     }
     if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true })
+    // The page behind changed while the glass stayed where it is (page-behind.ts): a new picture, in
+    // the glass's turn. (`live` glass reads the page on every frame as it is.)
+    let behind = 0
+    const unwatch =
+      clear && !live
+        ? watchBehind({
+            boxes: () => (view.visible ? [canvas.getBoundingClientRect()] : []),
+            own: (el) => host.contains(el),
+            changed: () => {
+              clearTimeout(behind)
+              whenSettled(
+                (timer) => (behind = timer),
+                () => {
+                  page.stale = true
+                  view.repaint = true
+                  engine.wake()
+                },
+              )
+            },
+          })
+        : undefined
     engine.add(view)
 
     return () => {
       engine.remove(view)
       clearTimeout(page.timer)
+      clearTimeout(behind)
+      unwatch?.()
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
