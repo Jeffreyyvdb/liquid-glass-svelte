@@ -104,6 +104,36 @@ export async function withGlass(context) {
   await page.evaluate(() => document.querySelector('[data-probe=adapter-behind-go]').click())
   check(await shows('blue'), `${label}: still glass follows when another page comes in behind it`, JSON.stringify(await tint()))
 
+  // A page that never comes to rest behind it does not keep the glass waiting for good.
+  await page.waitForTimeout(1000)
+  const busy = await page.evaluate(async () => {
+    const own = document.querySelector('[data-probe=adapter-behind] > canvas')
+    const tick = document.querySelector('[data-probe=adapter-behind-tick]')
+    const wide = document.querySelector('[data-probe=adapter-behind-ticks]')
+    wide.style.cssText = 'inset:0;width:auto'
+    const proto = CanvasRenderingContext2D.prototype
+    const draw = proto.drawImage
+    let draws = 0
+    proto.drawImage = function (...args) { if (this.canvas === own) draws++; return draw.apply(this, args) }
+    const go = setInterval(() => tick.click(), 90)
+    await new Promise((done) => setTimeout(done, 4000))
+    clearInterval(go)
+    const during = draws
+    // What an overlay in the body does is in front of the glass.
+    await new Promise((done) => setTimeout(done, 1500))
+    draws = 0
+    const over = document.createElement('div')
+    over.style.cssText = 'position:fixed;inset:0;pointer-events:none'
+    over.innerHTML = '<div style="height:100%"></div>'
+    document.body.append(over)
+    for (let i = 0; i < 5; i++) { over.firstChild.className = `line-${i}`; await new Promise((done) => setTimeout(done, 250)) }
+    over.remove()
+    proto.drawImage = draw
+    return { during, over: draws }
+  })
+  check(busy.during > 0, `${label}: glass over a page that keeps changing still follows it`, JSON.stringify(busy))
+  check(busy.over === 0, `${label}: what an overlay over the glass does is not behind it`, JSON.stringify(busy))
+
   await show(page, at('adapter-playback'))
   await until(page, () => !!document.querySelector('[data-probe=adapter-playback] canvas'), undefined, 20_000)
   await page.waitForTimeout(1500)

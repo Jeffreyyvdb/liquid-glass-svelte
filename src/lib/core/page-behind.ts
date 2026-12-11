@@ -14,8 +14,8 @@ const SCROLL_REST = 120
 type Watcher = {
   /** The boxes the glass reads the page in, in viewport px: none while it is out of sight. */
   boxes: () => DOMRectReadOnly[]
-  /** The glass's own content: it is never in the glass's picture. */
-  own: (el: Element) => boolean
+  /** The glass's own elements (a popup has two): what is in them is never in the glass's picture. */
+  hosts: () => Element[]
   changed: () => void
 }
 
@@ -42,6 +42,16 @@ function boxOf(el: Element): DOMRectReadOnly {
   return new DOMRect(0, 0, innerWidth, innerHeight)
 }
 
+/** The child of the body an element is in: the app, or an overlay the app put in the body. */
+function branchOf(el: Element): Element {
+  let at = el
+  while (at.parentElement && at.parentElement !== document.body) at = at.parentElement
+  return at
+}
+
+/** Whether a change in `el` can be behind this host: an overlay that comes after the host's own branch in the body lies over it (a player opened over the page). */
+const behind = (el: Element, host: Element) => !(branchOf(host).compareDocumentPosition(branchOf(el)) & Node.DOCUMENT_POSITION_FOLLOWING)
+
 const meets = (a: DOMRectReadOnly, b: DOMRectReadOnly) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom
 
 function tell() {
@@ -57,7 +67,10 @@ function tell() {
   if (!seen.length) return
   for (const watcher of [...watchers]) {
     const boxes = watcher.boxes()
-    if (boxes.length && seen.some(({ el, box }) => boxes.some((b) => meets(b, box)) && !watcher.own(el))) watcher.changed()
+    if (!boxes.length) continue
+    const hosts = watcher.hosts()
+    const mine = (el: Element) => hosts.some((host) => host.contains(el))
+    if (seen.some(({ el, box }) => boxes.some((b) => meets(b, box)) && !mine(el) && hosts.some((host) => behind(el, host)))) watcher.changed()
   }
 }
 
