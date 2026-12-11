@@ -169,7 +169,8 @@ export type GlassLens = {
      * shows on the rim that faces it, and the rim light's far side takes its colour. Without it the
      * glass mirrors the surface colour alone, which shows nothing. The picture is small and taken
      * rarely: when sizes and colours are re-read and when the canvas changes size, a few times a
-     * second at most. `live` takes it again while the glass moves, too.
+     * second at most. `live` takes it again while the glass moves, too. A picture that shows
+     * something new does not replace the last one at once: the rim goes over to it (MIRROR.fade).
      */
     reflection?: {
         paint: (around: CanvasRenderingContext2D, reach: number) => void;
@@ -241,6 +242,16 @@ export type GlassView = {
      * itself has not, as on scroll: the layers are painted again, sizes and colours are not re-read.
      */
     repaint?: boolean;
+    /**
+     * What surrounds the glass, when it changes and neither the glass nor what lies behind it
+     * does, as a box that scrolls beside it. `'moving'` while it changes: the picture the rim
+     * mirrors (see `reflection`) is not taken until it rests, whoever asks for it. `'changed'` (and
+     * wake the engine) once it has come to rest: that picture is taken again, and nothing else is
+     * read. The glasses told so on one frame go over to their new pictures together, a frame apart.
+     * The engine sets both itself for a box that scrolls beside glass that mirrors (AROUND_REST);
+     * whoever changes the surroundings some other way sets `'changed'`.
+     */
+    around?: 'moving' | 'changed';
     visible: boolean;
     /** Advance springs; return true while anything still moves. */
     step: (dt: number, reducedMotion: boolean) => boolean;
@@ -456,6 +467,14 @@ export declare const MIRROR: {
     /** The rim light's far side: its brightness (× the lit side's), and how much of the surroundings' colour it takes (0 = always white). */
     bounce: number;
     tint: number;
+    /**
+     * A new picture of the surroundings does not take the old one's place at once: the rim goes
+     * over to it in this long (ms), slowly out of the old colours and slowly into the new ones, as
+     * a breath (0 = at once). The two pictures are mixed into the one the glass reads, a few
+     * thousand texels: the glass itself reads no more than before. A picture that shows what the
+     * last one showed starts nothing.
+     */
+    fade: number;
 };
 /**
  * The same light on a small control: a single icon, or a label of about five letters (up to
@@ -609,7 +628,8 @@ export declare const PULL: {
  * `button: true` (GlassLayer's, so Button, Action Button and Button Group). A surface (a card, a
  * menu, a lens) never melts, and a button never melts into glass it sits inside. Each canvas
  * draws its own side of the bridge, up to the line where the two glasses are as near, and across
- * the bridge they share their looks (bevel, bend, tint, shadow), so the line does not show. Joined,
+ * the bridge they share their looks (bevel, bend, tint, shadow), so the line does not show (one
+ * over the other, each casts its own shadow whole instead: the upper one's falls across the line). Joined,
  * the light of a press on one runs on into the other (`light` says how much of it), as far as it
  * reaches (GLOW and LIGHT, measured from where the press landed). The shape is a smooth union of
  * the glasses' distance fields, the fusion of Liquid Glass Studio (MIT,

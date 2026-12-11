@@ -936,7 +936,21 @@ const canSweep = () => typeof document !== 'undefined' && !document.hidden && ty
  * from a point inside it), and what turns inside it (the slide's spinner runs all the time,
  * unseen) would have the picture taken again every 120 ms.
  */
-const leanAround = (at, span, keep, above) => leanPage(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, above, skip: keep && ((element) => element === keep) });
+const leanAround = (at, span, keep, above) => leanPage(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, soft: roomOf(keep), above, skip: keep && ((element) => element === keep) });
+/**
+ * The room a box marked `data-sweep-keep` leaves around its control: its narrowest padding, in
+ * CSS px. The picture of the leaning page fades out over it, from the box's edge inwards, so the
+ * light a thumb that ended in success casts past its edge (its halo reaches some 70 px) fades
+ * with it: a box cannot always be that roomy (a line of text stands right above the slide), and
+ * the picture's edge would cut the light off on a line, plain on a dark page. The control itself
+ * (no box) has no room, and its picture ends at its edge as before.
+ */
+const roomOf = (keep) => {
+    if (!keep?.hasAttribute('data-sweep-keep'))
+        return 0;
+    const style = getComputedStyle(keep);
+    return Math.max(0, Math.min(parseFloat(style.paddingTop), parseFloat(style.paddingRight), parseFloat(style.paddingBottom), parseFloat(style.paddingLeft)) || 0);
+};
 /**
  * What was pressed goes in with the page (`SWEEP.sink`): it is left out of the page's picture, so
  * the lean cannot draw it in, and it is scaled towards the point instead, by as much as the page
@@ -1396,7 +1410,7 @@ export function warmSweep(control, from = SWEEP.from) {
             if (!control?.isConnected)
                 return;
             const { at, keep, span, above } = sweepFrom(control, from);
-            warmLean(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, above, skip: keep && ((element) => element === keep) });
+            warmLean(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, soft: roomOf(keep), above, skip: keep && ((element) => element === keep) });
         },
         () => void (SWEEP.look === 'wave' && waveOf() ? null : bandOf()),
     ];

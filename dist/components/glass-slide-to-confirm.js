@@ -507,8 +507,21 @@ export function buildSlide(rootRef, canvasRef, live, controller) {
         input = 'none';
         root.style.cursor = '';
     };
-    /** One step of every spring. Driven by the glass engine, or by our own loop without WebGL2. */
+    /**
+     * The track's box on screen, read at the start of a frame the glass is drawn on, before this
+     * frame writes the thumb, the track and the fill: read in `lens` after those writes, it made the
+     * browser lay the page out again on every frame of a slide. Nothing written here moves the
+     * track itself (its parts are absolute and translated), so it is the box `lens` would read.
+     */
+    let early = null;
+    let active = false;
     const tick = (dt, still) => {
+        early = active && lensOn ? root.getBoundingClientRect() : null;
+        active = step(dt, still);
+        return active;
+    };
+    /** One step of every spring. Driven by the glass engine, or by our own loop without WebGL2. */
+    const step = (dt, still) => {
         let goal = locked ? travel : 0;
         if (input === 'drag') {
             // The finger may pass the start: the thumb follows it there ever less. It never passes
@@ -660,7 +673,8 @@ export function buildSlide(rootRef, canvasRef, live, controller) {
             const padX = Math.round(d * 0.75 + 12) + OVERFLOW + spill;
             const padTop = Math.round(d * 0.3 + 6) + spill;
             const padBottom = Math.round(d * 1.1 + 8) + spill;
-            const box = root.getBoundingClientRect();
+            const box = early ?? root.getBoundingClientRect();
+            early = null;
             const cx = pad + shown + d / 2;
             const gl = engine;
             return {
