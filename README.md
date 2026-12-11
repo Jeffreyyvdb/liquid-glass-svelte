@@ -95,7 +95,8 @@ Every upstream component:
 
 - buttons: `GlassButton`, `GlassBadge`, `GlassActionButton`, `GlassButtonGroup`, `GlassSlideToConfirm`;
 - fields: `GlassInput`, `GlassSearch`, `GlassTabs`, `GlassSelect`, `GlassDateReel`;
-- surfaces: `GlassCard`, `GlassMenu`, `GlassPopover`, `GlassDialog`, `GlassDropdownMenu`;
+- surfaces: `GlassCard`, `GlassMenu`, `GlassPopover`, `GlassDialog`, `GlassDropdownMenu`, `GlassCarousel`
+  (upstream holds the carousel back for more work, so expect it to change);
 - overlays: `GlassAccordion`, `GlassToast`, `sweepPage`;
 - controls: `RangeSlider`, `Switch`, `Checkbox`, `Icon`.
 
