@@ -30,6 +30,15 @@ function boxOf(el) {
     }
     return new DOMRect(0, 0, innerWidth, innerHeight);
 }
+/** The child of the body an element is in: the app, or an overlay the app put in the body. */
+function branchOf(el) {
+    let at = el;
+    while (at.parentElement && at.parentElement !== document.body)
+        at = at.parentElement;
+    return at;
+}
+/** Whether a change in `el` can be behind this host: an overlay that comes after the host's own branch in the body lies over it (a player opened over the page). */
+const behind = (el, host) => !(branchOf(host).compareDocumentPosition(branchOf(el)) & Node.DOCUMENT_POSITION_FOLLOWING);
 const meets = (a, b) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
 function tell() {
     const now = performance.now();
@@ -45,7 +54,11 @@ function tell() {
         return;
     for (const watcher of [...watchers]) {
         const boxes = watcher.boxes();
-        if (boxes.length && seen.some(({ el, box }) => boxes.some((b) => meets(b, box)) && !watcher.own(el)))
+        if (!boxes.length)
+            continue;
+        const hosts = watcher.hosts();
+        const mine = (el) => hosts.some((host) => host.contains(el));
+        if (seen.some(({ el, box }) => boxes.some((b) => meets(b, box)) && !mine(el) && hosts.some((host) => behind(el, host))))
             watcher.changed();
     }
 }

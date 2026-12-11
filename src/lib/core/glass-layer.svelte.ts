@@ -1147,9 +1147,11 @@ function buildGlass(
       clear && !live
         ? watchBehind({
             boxes: () => (view.visible ? [canvas.getBoundingClientRect()] : []),
-            own: (el) => host.contains(el),
+            hosts: () => [host],
+            // (A picture already asked for is this one: calling it off for a later one would keep the
+            // glass waiting for as long as the page goes on changing.)
             changed: () => {
-              clearTimeout(behind)
+              if (behind) return
               whenSettled(
                 (timer) => (behind = timer),
                 () => {

@@ -12,6 +12,7 @@
 	let picked = $state('nothing yet');
 	let behind = $state<'red' | 'blue'>('red');
 	let position = $state(0.2);
+	let ticks = $state(0);
 
 	const keys = (event: KeyboardEvent) => {
 		const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 5 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -5 : 0;
@@ -119,8 +120,10 @@
 
 		<div class="flex flex-col gap-2">
 			<button data-probe="adapter-behind-go" type="button" class="w-fit rounded-full bg-neutral-900 px-4 py-2 text-sm text-white" onclick={() => (behind = behind === 'red' ? 'blue' : 'red')}>Go to the other page</button>
+			<button data-probe="adapter-behind-tick" type="button" class="w-fit rounded-full bg-neutral-200 px-4 py-2 text-sm" onclick={() => ticks++}>Tick</button>
 			<div class="relative h-40 w-72 overflow-hidden rounded-2xl">
 				{#if behind === 'red'}<div class="h-full bg-red-500"></div>{:else}<div class="h-full bg-blue-500"></div>{/if}
+				<span data-probe="adapter-behind-ticks" class="absolute top-2 left-4 text-xs text-white">{ticks}</span>
 				<div data-probe="adapter-behind" class="absolute inset-x-4 bottom-4 h-12 rounded-full" {@attach glass({ material: 'clear', tint: 0.1, swell: false, pull: false })}></div>
 			</div>
 		</div>
