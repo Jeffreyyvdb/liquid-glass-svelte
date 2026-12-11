@@ -38,6 +38,13 @@ export type GatherOptions = {
     skip?: (element: Element) => boolean;
     /** An element left as it is, live, with the page leaning in around it: what was pressed, when it draws itself (glass is in no picture of the page). It is followed where it goes and as it changes size. */
     keep?: Element;
+    /**
+     * How far in from `keep`'s edge the picture of the page fades out, in CSS px (default 0: it ends
+     * at the edge). For a `keep` that is a box of empty room around the glass: what the glass casts
+     * into that room (a shadow, the halo of a lit thumb) then fades towards the box's edge, where
+     * the picture would cut it off on a line. Never more than the room: the picture would lie over the glass.
+     */
+    soft?: number;
     /** A line of the viewport the field does not reach above (CSS px from its top): what runs by itself up there (a marquee) is left out of the picture, and is not covered by it. */
     above?: number;
     /** The blur of the ring around the point, in CSS px (default `GATHER.haze`): a toast asks for a wider one. */

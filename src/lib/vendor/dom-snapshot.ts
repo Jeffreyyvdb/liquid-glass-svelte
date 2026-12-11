@@ -3,9 +3,10 @@
 // A WebGL lens cannot read the page's pixels, so glass that bends the page needs the
 // page as a texture. This paints a good-enough picture of it: backgrounds (colours,
 // gradients and images, with their size, position and repeat), rounded borders, text,
-// inline SVG icons, canvases, images and video (with object-fit) and backdrop blur.
+// inline SVG icons, canvases, images and video (with object-fit), backdrop blur and a mask
+// that is one gradient (a fade, a progressive blur's bands).
 // Siblings are painted in CSS order: negative z-index, content, positioned, positive z-index.
-// It is not a browser renderer: no shadows, conic gradients, masks, rotation or
+// It is not a browser renderer: no shadows, conic gradients, other masks, rotation or
 // ::before/::after. An image from another origin is requested again with CORS; if its
 // server does not allow that it is left out, because a canvas such an image has touched
 // can never become a WebGL texture. Used by `material="clear"` glass, by GlassBadge and,
@@ -15,6 +16,30 @@
 
 type Box = { x: number; y: number; w: number; h: number }
 type Drawable = HTMLImageElement | HTMLCanvasElement | HTMLVideoElement
+/** A box's corners: one length when the four are alike, else each corner's two radii, clockwise from the top left. */
+type Radius = number | { x: number; y: number }[]
+
+const CORNERS = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'] as const
+
+/**
+ * The corners of a box as the page rounds them. Four corners alike, in px, are one length, as
+ * they always were; a box rounded on one side only (a dome, a bowl) or by a share of its size has
+ * each corner's own two radii, which the canvas fits to the box as CSS does.
+ */
+function radiusOf(style: CSSStyleDeclaration, w: number, h: number): Radius {
+  const first = style.borderTopLeftRadius
+  if (!first.includes('%') && !first.includes(' ') && first === style.borderTopRightRadius && first === style.borderBottomRightRadius && first === style.borderBottomLeftRadius)
+    return Math.min(parseFloat(first) || 0, w / 2, h / 2)
+  return CORNERS.map((corner) => {
+    const [rx = '0', ry = rx] = style[`border${corner}Radius`].split(' ')
+    return { x: Math.max(0, lengthOf(rx, w)), y: Math.max(0, lengthOf(ry, h)) }
+  })
+}
+
+const isRounded = (radius: Radius) => (typeof radius === 'number' ? radius > 0 : radius.some((corner) => corner.x > 0 && corner.y > 0))
+/** The corners of a box `by` px inside this one. */
+const insetRadius = (radius: Radius, by: number): Radius =>
+  typeof radius === 'number' ? Math.max(0, radius - by) : radius.map((corner) => ({ x: Math.max(0, corner.x - by), y: Math.max(0, corner.y - by) }))
 
 const isVisibleColor = (color: string) =>
   !!color && color !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(color) && !/\/\s*0\)$/.test(color)
@@ -136,7 +161,7 @@ function imageCopy(src: string) {
 }
 
 /** Draws an image or a video frame into its box the way `object-fit` and `object-position` place it. */
-function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number, sh: number, box: Box, radius: number, style: CSSStyleDeclaration) {
+function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number, sh: number, box: Box, radius: Radius, style: CSSStyleDeclaration) {
   const fit = style.objectFit
   let w = box.w
   let h = box.h
@@ -147,7 +172,7 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number,
     h = sh * k
   }
   const [ox, oy] = placeOf(style.objectPosition, box.w - w, box.h - h)
-  const clips = radius > 0 || w > box.w + 0.5 || h > box.h + 0.5
+  const clips = isRounded(radius) || w > box.w + 0.5 || h > box.h + 0.5
   if (clips) {
     ctx.save()
     ctx.beginPath()
@@ -528,7 +553,7 @@ let scratch: HTMLCanvasElement | undefined
  * Like CSS, only what is inside the box is blurred and its edge pixels repeat outwards,
  * so content next to a frosted bar does not bleed into it.
  */
-function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, blurPx: number) {
+function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: Radius, blurPx: number) {
   const matrix = ctx.getTransform()
   const scale = matrix.a
   // (A context may be scaled a hair differently each way: the engine fits a small picture to its canvas.)
@@ -559,6 +584,95 @@ function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, b
   ctx.clearRect(left, top, w, h)
   ctx.filter = `blur(${blurPx * scale}px)`
   ctx.drawImage(scratch, left - pad, top - pad)
+  ctx.restore()
+}
+
+// ── Masks ────────────────────────────────────────────────────────────────────
+
+/**
+ * An element's mask when it is one gradient laid over its whole box (`mask-image` with the size,
+ * place and repeat it has unless told otherwise): a fade at an edge, a band of a progressive
+ * blur. Null for no mask and for every other kind, which is left unseen as before.
+ */
+function maskOf(style: CSSStyleDeclaration, box: Box): Gradient | null {
+  const value = style.maskImage || style.webkitMaskImage
+  if (!value || value === 'none' || !value.includes('gradient(')) return null
+  if (splitTop(value, ',').length !== 1) return null
+  const size = style.maskSize || 'auto'
+  const place = style.maskPosition || '0% 0%'
+  if ((size !== 'auto' && size !== 'auto auto') || !/^(0%|0px) (0%|0px)$/.test(place)) return null
+  // A stop written from the far end stays `calc(100% - 12px)` in the computed value: it is
+  // worked out here, along the width for a gradient that runs sideways and the height otherwise.
+  const sideways = /gradient\(\s*(to\s+(left|right)\s*,|(90|270|-90)deg)/.test(value)
+  const span = sideways ? box.w : box.h
+  const text = value.replace(/calc\(\s*(-?[\d.]+)%\s*([+-])\s*([\d.]+)px\s*\)/g, (_, share, sign, px) => `${(span * Number(share)) / 100 + (sign === '-' ? -1 : 1) * Number(px)}px`)
+  if (text.includes('calc(')) return null
+  const image = parseImage(text, style.color)
+  return image && image.kind !== 'url' ? image : null
+}
+
+/** Two canvases for each mask inside another: what was there before the element, and the element. */
+const maskScratch: [HTMLCanvasElement, HTMLCanvasElement][] = []
+let maskDepth = 0
+
+/**
+ * Paints an element through its mask: what `paint` draws shows as much as the mask says, and what
+ * was there before it shows through the rest. As on the page, nothing of the element shows
+ * outside its box. The two are weighed pixel by pixel (before × (1 − mask) + after × mask), so a
+ * backdrop blur under a mask blurs only where its mask lets it.
+ */
+function paintMasked(ctx: CanvasRenderingContext2D, box: Box, mask: Gradient, paint: () => void) {
+  const matrix = ctx.getTransform()
+  const left = Math.max(0, Math.floor(box.x * matrix.a + matrix.e))
+  const top = Math.max(0, Math.floor(box.y * matrix.d + matrix.f))
+  const w = Math.min(ctx.canvas.width, Math.ceil((box.x + box.w) * matrix.a + matrix.e)) - left
+  const h = Math.min(ctx.canvas.height, Math.ceil((box.y + box.h) * matrix.d + matrix.f)) - top
+  if (w < 1 || h < 1) return
+  const pair = (maskScratch[maskDepth] ??= [document.createElement('canvas'), document.createElement('canvas')])
+  const contexts = pair.map((canvas) => {
+    canvas.width = w
+    canvas.height = h
+    return canvas.getContext('2d')
+  })
+  const [before, after] = contexts
+  if (!before || !after) return void paint()
+  before.drawImage(ctx.canvas, left, top, w, h, 0, 0, w, h)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(box.x, box.y, box.w, box.h)
+  ctx.clip()
+  maskDepth++
+  try {
+    paint()
+  } finally {
+    maskDepth--
+    ctx.restore()
+  }
+  after.drawImage(ctx.canvas, left, top, w, h, 0, 0, w, h)
+  try {
+    // The mask's own alpha is what counts (`mask-mode: alpha`, as a gradient's is read).
+    for (const [side, mode] of [
+      [before, 'destination-out'],
+      [after, 'destination-in'],
+    ] as const) {
+      side.globalCompositeOperation = mode
+      side.setTransform(matrix.a, 0, 0, matrix.d, matrix.e - left + box.x * matrix.a, matrix.f - top + box.y * matrix.d)
+      fillGradient(side, mask, box.w, box.h)
+      side.setTransform(1, 0, 0, 1, 0, 0)
+      side.globalCompositeOperation = 'source-over'
+    }
+  } catch {
+    // A mask this browser's canvas cannot draw: the element stays as it was painted, unmasked.
+    return
+  }
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  ctx.filter = 'none'
+  ctx.clearRect(left, top, w, h)
+  ctx.drawImage(pair[0], left, top)
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.drawImage(pair[1], left, top)
   ctx.restore()
 }
 
@@ -747,13 +861,16 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       ctx.clip(shape)
     }
     try {
-      paintBox(element, style, rect, box, opacity, drawChildren)
+      // A mask that is one gradient weighs the element against what is under it.
+      const mask = maskOf(style, box)
+      if (mask) paintMasked(ctx, box, mask, () => paintBox(element, style, rect, box, opacity, drawChildren))
+      else paintBox(element, style, rect, box, opacity, drawChildren)
     } finally {
       if (shape) ctx.restore()
     }
   }
   const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void) => {
-    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2)
+    const radius = radiusOf(style, rect.width, rect.height)
     // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
     // otherwise text behind a translucent veil shows up sharp in the glass.
     const backdropBlur = /blur\(([\d.]+)px\)/.exec(style.backdropFilter)
@@ -799,13 +916,13 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         if (!(width > 0) || line === 'none' || !isVisibleColor(color) || (even && i > 0)) return
         ctx.save()
         ctx.beginPath()
-        if (even) ctx.roundRect(box.x + width / 2, box.y + width / 2, box.w - width, box.h - width, Math.max(0, radius - width / 2))
+        if (even) ctx.roundRect(box.x + width / 2, box.y + width / 2, box.w - width, box.h - width, insetRadius(radius, width / 2))
         else {
           // A side of its own is a line down the middle of its band, longer than the band, cut where
           // the band ends: on a mitre where it meets a neighbour, square where it has none. The cut is
           // the band stretched to three times its depth, so that it takes nothing off the line's long edges.
           const [a, b, c, d] = [outer[i], outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]]
-          if (radius > 0) {
+          if (isRounded(radius)) {
             ctx.roundRect(box.x, box.y, box.w, box.h, radius)
             ctx.clip()
             ctx.beginPath()
