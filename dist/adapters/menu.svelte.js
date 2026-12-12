@@ -19,7 +19,8 @@
  */
 import { getContext, setContext } from 'svelte';
 import { ensureGlassStyles, glass, injectGlassCss } from '../core/glass-layer.svelte';
-import { createGlassPopup, GLASS_POPUP_CSS, SURFACE_CARD } from '../core/glass-popup.svelte';
+import { createGlassPopup, GLASS_POPUP_CSS } from '../core/glass-popup.svelte';
+import { GLASS_PANE } from './overlays.svelte';
 import { glassPopupAnchor } from '../core/glass-popup-anchor';
 const ADAPTER_CSS = `
 [data-glass-menu]:not([data-glass-off])[data-ending-style]{animation:glass-menu-hold 60s linear forwards}
@@ -127,7 +128,7 @@ export function glassMenuContent(menu) {
         };
     };
 }
-/** On a submenu's content: a glass card in the material of the menu it opens from, still under the pointer. */
+/** On a submenu's content, or a menu opened at a point with no trigger to swell from: a pane like the menu's, still under the pointer. */
 export function glassSubMenu(menu) {
-    return (el) => (menu?.on ? glass({ ...SURFACE_CARD, swell: false, pull: false })(el) : undefined);
+    return (el) => (menu?.on ? glass(GLASS_PANE)(el) : undefined);
 }

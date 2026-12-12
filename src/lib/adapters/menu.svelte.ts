@@ -20,7 +20,8 @@
 import { getContext, setContext } from 'svelte'
 import type { Attachment } from 'svelte/attachments'
 import { ensureGlassStyles, glass, injectGlassCss } from '../core/glass-layer.svelte'
-import { createGlassPopup, GLASS_POPUP_CSS, SURFACE_CARD, type GlassPopup } from '../core/glass-popup.svelte'
+import { createGlassPopup, GLASS_POPUP_CSS, type GlassPopup } from '../core/glass-popup.svelte'
+import { GLASS_PANE } from './overlays.svelte'
 import { glassPopupAnchor } from '../core/glass-popup-anchor'
 
 const ADAPTER_CSS = `
@@ -146,7 +147,7 @@ export function glassMenuContent(menu: GlassMenuAdapter): Attachment<HTMLElement
   }
 }
 
-/** On a submenu's content: a glass card in the material of the menu it opens from, still under the pointer. */
+/** On a submenu's content, or a menu opened at a point with no trigger to swell from: a pane like the menu's, still under the pointer. */
 export function glassSubMenu(menu: GlassMenuAdapter | null): Attachment<HTMLElement> {
-  return (el) => (menu?.on ? glass({ ...SURFACE_CARD, swell: false, pull: false })(el) : undefined)
+  return (el) => (menu?.on ? glass(GLASS_PANE)(el) : undefined)
 }
