@@ -30,5 +30,5 @@ export declare function glassMenuAnchor(menu: GlassMenuAdapter | null): Attachme
  * queue, and its trigger marked as out (`data-glass-out`) for as long as the content is mounted.
  */
 export declare function glassMenuContent(menu: GlassMenuAdapter): Attachment<HTMLElement>;
-/** On a submenu's content: a glass card in the material of the menu it opens from, still under the pointer. */
+/** On a submenu's content, or a menu opened at a point with no trigger to swell from: a pane like the menu's, still under the pointer. */
 export declare function glassSubMenu(menu: GlassMenuAdapter | null): Attachment<HTMLElement>;
