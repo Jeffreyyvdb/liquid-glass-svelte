@@ -568,6 +568,10 @@ function buildLens(canvas, { disabled, orientation }, syncRef) {
             if (near && !near.el.querySelector('[data-glass-highlight]')) {
                 near.el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
                 near.el.click();
+                // (Not upstream's. The press put focus on the option it started on, and UI SDK keeps the
+                // tab stop where focus is: the arrow keys would go on from there, not from the choice.)
+                if (near.el !== document.activeElement && root.contains(document.activeElement))
+                    near.el.focus({ preventScroll: true });
             }
             else
                 apart = false; // Dragged back over the selected option, the glass settles on it like any dragged lens.

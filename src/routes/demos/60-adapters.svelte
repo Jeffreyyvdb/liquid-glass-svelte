@@ -13,6 +13,14 @@
 	let behind = $state<'red' | 'blue'>('red');
 	let position = $state(0.2);
 	let ticks = $state(0);
+	let covering = $state(false);
+	/** Where the covered button is: the dialog's own button comes to lie half over it. */
+	let covered = $state({ x: 0, y: 0 });
+	const cover = () => {
+		const box = document.querySelector('[data-probe=adapter-covered]')!.getBoundingClientRect();
+		covered = { x: box.x, y: box.y };
+		covering = true;
+	};
 
 	const keys = (event: KeyboardEvent) => {
 		const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 5 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -5 : 0;
@@ -108,6 +116,24 @@
 				</Dialog.Content>
 			</Dialog.Portal>
 		</Dialog.Root>
+
+		<div class="flex items-center gap-4">
+			<button data-probe="adapter-cover" type="button" class="w-fit rounded-full bg-neutral-900 px-4 py-2 text-sm text-white" onclick={cover}>Cover the button</button>
+			<button data-probe="adapter-covered" type="button" class="size-12 rounded-full bg-white" aria-label="Covered" {@attach glass({ material: 'clear', pull: false })}></button>
+			<Dialog.Root bind:open={covering}>
+				<Dialog.Portal>
+					<Dialog.Overlay class="fixed inset-0 z-40 bg-black/20" data-glass-skip="" />
+					<Dialog.Content class="fixed z-50 w-64 rounded-3xl bg-white p-6 shadow-xl" style="left: {covered.x - 100}px; top: {covered.y - 70}px">
+						<Dialog.Title class="font-semibold">Save the changes?</Dialog.Title>
+						<Dialog.Close data-probe="adapter-covering" class="mt-5 h-10 w-32 rounded-full bg-green-700 text-sm text-white">
+							{#snippet child({ props })}
+								<button {...props} {@attach glass({ material: 'tinted', pull: false })}>Save changes</button>
+							{/snippet}
+						</Dialog.Close>
+					</Dialog.Content>
+				</Dialog.Portal>
+			</Dialog.Root>
+		</div>
 
 		<div class="flex flex-col gap-2">
 			<button type="button" class="w-fit rounded-full bg-neutral-900 px-4 py-2 text-sm text-white" onclick={() => (toasts = [...toasts, toasts.length + 1])}>Add a toast</button>

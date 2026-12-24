@@ -167,6 +167,30 @@ export async function withGlass(context) {
   const kept = await page.evaluate(() => getComputedStyle(document.querySelector('[data-probe=adapter-keep-shadow]')).boxShadow)
   check(kept !== 'none' && /rgba\(0, 0, 0, 0\.1|\/ 0\.1/.test(kept), `${label}: a host marked data-glass-keep-shadow keeps its own shadow`, kept.slice(-90))
 
+  // A button in a dialog that lies over a button of the page: the two are not one body.
+  await show(page, at('adapter-covered'))
+  await ready(page, until, at('adapter-covered'), 20_000)
+  await page.click(at('adapter-cover'))
+  await ready(page, until, at('adapter-covering'), 20_000)
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: join(out, 'adapters-covering.png') })
+  const whole = await page.evaluate(() => {
+    const host = document.querySelector('[data-probe=adapter-covering]')
+    const canvas = host.querySelector(':scope > canvas')
+    const [box, own] = [host.getBoundingClientRect(), canvas.getBoundingClientRect()]
+    const over = document.querySelector('[data-probe=adapter-covered]').getBoundingClientRect()
+    const ctx = canvas.getContext('2d')
+    const holes = []
+    for (let x = 0.15; x < 0.9; x += 0.05) {
+      const px = ((box.x + x * box.width - own.x) / own.width) * canvas.width
+      const py = ((box.y + box.height / 2 - own.y) / own.height) * canvas.height
+      if (ctx.getImageData(px, py, 1, 1).data[3] < 250) holes.push(Math.round(x * 100))
+    }
+    return { overlap: over.x < box.right && over.right > box.x && over.y < box.bottom && over.bottom > box.y, holes }
+  })
+  check(whole.overlap && !whole.holes.length, `${label}: a dialog's button over a button of the page keeps its whole shape`, JSON.stringify(whole))
+  await page.keyboard.press('Escape')
+
   await show(page, at('adapter-segments-dark'))
   await until(page, () => !!document.querySelector('[data-probe=adapter-segments-dark] canvas'), undefined, 20_000)
   await page.waitForTimeout(1500)

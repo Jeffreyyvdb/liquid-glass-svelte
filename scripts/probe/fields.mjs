@@ -109,6 +109,18 @@ async function tabs({ page, check, until, out, label }, mode) {
   check(next, `${label}: tabs: ArrowRight moves the choice, and the lens with it, to the next tab`)
   await page.keyboard.press('ArrowLeft')
   check(await until(page, () => document.querySelector('[data-probe=tabs-value]').textContent === 'month' && !!document.querySelector('[data-probe=tabs] [aria-checked=true] [data-glass-highlight]') && document.activeElement === document.querySelector('[data-probe=tabs] [aria-checked=true]'), null, LONG), `${label}: tabs: ArrowLeft goes back, with focus on the chosen tab`)
+  if (mode === 'glass') {
+    // Dragged from Month to Day: the keys go on from Day.
+    const box = (name) => page.locator(`${group} [role=radio]:has-text("${name}")`).boundingBox()
+    const [from, to] = [await box('Month'), await box('Day')]
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 })
+    await page.mouse.up()
+    check(await until(page, () => document.querySelector('[data-probe=tabs-value]').textContent === 'day' && document.activeElement === document.querySelector('[data-probe=tabs] [aria-checked=true]') && document.activeElement.tabIndex === 0, null, LONG), `${label}: tabs: a drag chooses the option it ends on, and focus goes with it`)
+    await page.keyboard.press('ArrowRight')
+    check(await until(page, () => document.querySelector('[data-probe=tabs-value]').textContent === 'week', null, LONG), `${label}: tabs: after a drag ArrowRight goes on from the chosen option`)
+  }
   check(await page.evaluate(() => document.querySelectorAll('[data-probe=tabs] [role=radio]').length === 4 && document.querySelectorAll('[data-probe=tabs] [role=radio][aria-checked=true]').length === 1), `${label}: tabs: four options, one of them chosen`)
   await shot(page, out, mode === 'glass' ? 'tabs' : `tabs-${mode}`, group)
 }
