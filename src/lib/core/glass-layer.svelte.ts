@@ -71,6 +71,7 @@ import {
   type Rgb,
   type Spring,
 } from '../vendor/engine'
+import { isCovered } from './covered'
 import { watchBehind } from './page-behind'
 import { surfaceRgbOf } from './surface-color'
 
@@ -543,7 +544,10 @@ function buildGlass(
       visible: false,
       // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
       // button and takes the flash of a press; one that holds still (a card) is a surface.
-      button: swell,
+      // (Not while a dialog lies over it: see covered.ts.)
+      get button() {
+        return swell && !isCovered(host)
+      },
       // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
       pull: pull && swell,
       grow: 1,
